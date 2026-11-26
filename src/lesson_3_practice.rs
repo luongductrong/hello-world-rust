@@ -1,20 +1,20 @@
 pub fn run() {
-    let mut t1 = ProjectTask::new(1, "Giả vờ học bài");
-    let mut t2 = ProjectTask::new(2, "Ngáp");
-    let mut t3 = ProjectTask::new(3, "Đi ngủ");
+    let mut t1 = ProjectTask::new(1, "Pretend to study");
+    let mut t2 = ProjectTask::new(2, "Yawn");
+    let mut t3 = ProjectTask::new(3, "Go to sleep");
 
     t1.work(30, 199);
-    t1.block("thấy khó coi quá");
+    t1.block("felt awkward");
     t1.unblock();
     t1.work(40, 139);
 
     t2.work(50, 400);
-    t2.block("hơi ngại");
+    t2.block("felt a bit shy");
     t2.unblock();
     t2.work(100, 400);
 
     t3.work(60, 10);
-    t3.block("tỉnh cả ngủ vì thấy bug");
+    t3.block("woke right up after spotting a bug");
     t3.unblock();
     t3.work(70, 12);
 
@@ -26,19 +26,19 @@ pub fn run() {
 
     let total_minutes = ProjectTask::total_done_minutes(&tasks);
 
-    println!("Tổng số phút đã hoàn thành: {total_minutes} (phút)");
+    println!("Total completed minutes: {total_minutes} (minutes)");
 
     if let Some(task) = ProjectTask::find_by_id(&tasks, 2) {
-        // Tôi dùng if let ở đây vì ngại return ở hàm chính
+        // Using if let here to avoid returning early from the main function
         task.summary();
     }
 
     match ProjectTask::find_by_id(&tasks, 99) {
-        None => println!("Có cái nịt!"),
+        None => println!("Not a chance!"),
         Some(task) => task.summary(),
     }
 
-    let maybe_note = Some(String::from("Nhớ commit code"));
+    let maybe_note = Some(String::from("Remember to commit code"));
     if let Some(text) = &maybe_note {
         println!("Note: {text}");
     }
@@ -56,12 +56,12 @@ enum TaskStatus {
 impl TaskStatus {
     fn describe(&self) -> String {
         match self {
-            Self::Todo => String::from("Từ từ tao làm, đừng có hối"),
-            Self::Blocked(reason) => format!("Tự nhiên {reason} nên không làm"),
+            Self::Todo => String::from("I'll get to it, stop rushing me"),
+            Self::Blocked(reason) => format!("Suddenly {reason}, so not doing it"),
             Self::InProgress { progress_pct } => {
-                format!("Bình tĩnh, làm được {progress_pct}% rồi, đừng vội")
+                format!("Chill, already {progress_pct}% done, no rush")
             }
-            Self::Done { minutes } => format!("Xời, {minutes} phút là làm xong ngay, tưởng gì khó"),
+            Self::Done { minutes } => format!("Pfft, knocked it out in {minutes} minutes, thought it'd be hard"),
         }
     }
 
@@ -88,7 +88,7 @@ impl TaskStatus {
                 }
             }
             Self::Blocked(_) | Self::Done { .. } => {
-                println!("Chịu, không tăng được nữa");
+                println!("Welp, can't make any more progress");
             }
         }
     }
@@ -136,7 +136,7 @@ impl ProjectTask {
         //     }
         // }
         // None
-        // Hoặc dùng hàm có sẵn
+        // Or use the built-in method
         tasks.iter().find(|task| task.id == target_id)
     }
 

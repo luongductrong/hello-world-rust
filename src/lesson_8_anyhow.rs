@@ -5,7 +5,7 @@ pub fn run() {
         if let Err(err) = input {
             println!("\n{err:#}");
         } else {
-            println!("\nGiao dịch hoàn tất thành công!");
+            println!("\nTransaction completed successfully!");
         }
     }
 
@@ -37,11 +37,11 @@ pub fn run() {
 
 fn load_user_profile(path: &str) -> Result<String> {
     let content = std::fs::read_to_string(path)
-        .with_context(|| format!("Lỗi khi mở file hồ sơ tại: '{path}'"))?;
+        .with_context(|| format!("Failed to open profile file at: '{path}'"))?;
 
     ensure!(
-        !content.trim().is_empty(), // điều kiện ngược, nếu true, cho qua, nếu false, ném lỗi
-        "Hồ sơ người dùng rỗng, không có dữ liệu"
+        !content.trim().is_empty(), // negated condition: passes if true, returns error if false
+        "User profile is empty, no data found"
     );
     Ok(content)
 }
@@ -49,11 +49,11 @@ fn load_user_profile(path: &str) -> Result<String> {
 fn checkout_cart(cart_id: &str, total_amount: u64, balance: u64) -> Result<()> {
     ensure!(
         total_amount > 0,
-        "Giỏ hàng '{cart_id}' không có sản phẩm nào để thanh toán"
+        "Cart '{cart_id}' has no items to check out"
     );
     if balance < total_amount {
         bail!(
-            "Thanh toán thất bại cho giỏ hàng '{cart_id}': thiếu {}đ (ví có {balance}đ, cần {total_amount}đ)",
+            "Checkout failed for cart '{cart_id}': short by {} VND (wallet has {balance} VND, requires {total_amount} VND)",
             total_amount - balance
         );
     }
@@ -66,8 +66,8 @@ fn handle_checkout_command(
     amount: u64,
     balance: u64,
 ) -> Result<()> {
-    load_user_profile(profile_path).context("Bước 1: Tải thông tin người dùng thất bại")?;
-    checkout_cart(cart_id, amount, balance).context("Bước 2: Xử lý giao dịch giỏ hàng thất bại")?;
+    load_user_profile(profile_path).context("Step 1: Failed to load user profile")?;
+    checkout_cart(cart_id, amount, balance).context("Step 2: Failed to process cart transaction")?;
 
     Ok(())
 }

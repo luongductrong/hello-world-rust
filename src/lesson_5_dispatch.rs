@@ -1,7 +1,7 @@
 pub fn run() {
     let mut credit = CreditCard {
         card_number: "4508 7500 1574 1019".to_string(),
-        holder_name: "Tao".to_string(),
+        holder_name: "John Doe".to_string(),
     };
     let mut momo = MomoWallet {
         phone: "0123456789".to_string(),
@@ -11,15 +11,15 @@ pub fn run() {
         wallet_address: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa".to_string(),
     };
 
-    // rảnh rỗi gọi cả 3 luôn
+    // Calling all 3 just for fun
     run_pay_single(&mut credit, 70_000_000);
     run_pay_single(&mut momo, 10_000);
     run_pay_single(&mut crypto, u64::MAX);
 
     println!("---------------");
-    // Bắt buộc phải khai báo trước kiểu dữ liệu nhỉ?
+    // Explicit type annotation is required here, right?
     let mut methods: Vec<Box<dyn PaymentMethod>> =
-        vec![Box::new(credit), Box::new(momo), Box::new(crypto)]; // không còn dùng lẻ 3 method nữa nên move luôn vào
+        vec![Box::new(credit), Box::new(momo), Box::new(crypto)]; // no longer used individually, so move them in
 
     pay_all(&mut methods, 10_000_000);
 }
@@ -54,10 +54,10 @@ impl PaymentMethod for CreditCard {
 
     fn process_payment(&mut self, amount: u64) -> Result<String, String> {
         if amount > 50_000_000 {
-            Err("Vượt hạn mức thẻ tín dụng".to_string())
+            Err("Credit card limit exceeded".to_string())
         } else {
             Ok(format!(
-                "Thanh toán thành công bằng {}, số thẻ {}, số tiền {amount}đ. Cảm ơn {} đã sử dụng dịch vụ",
+                "Paid successfully via {}, card number {}, amount {amount} VND. Thank you {} for using our service",
                 self.get_method_name(),
                 self.card_number,
                 self.holder_name
@@ -73,12 +73,12 @@ impl PaymentMethod for MomoWallet {
 
     fn process_payment(&mut self, amount: u64) -> Result<String, String> {
         if self.balance < amount {
-            Err("Ví Momo không đủ số sư".to_string())
+            Err("Insufficient Momo Wallet balance".to_string())
         } else {
-            self.balance -= amount; // đã kiểm tra amount <= balance nên trừ thẳng thoải mái
+            self.balance -= amount; // already checked amount <= balance so direct subtraction is safe
 
             Ok(format!(
-                "Thanh toán thành công bằng {}, số ví {}, số tiền {amount}đ",
+                "Paid successfully via {}, wallet phone {}, amount {amount} VND",
                 self.get_method_name(),
                 self.phone
             ))
@@ -93,7 +93,7 @@ impl PaymentMethod for CryptoWallet {
 
     fn process_payment(&mut self, amount: u64) -> Result<String, String> {
         Ok(format!(
-            "Thanh toán thành công bằng {}, địa chỉ ví {}, số tiền {amount}đ",
+            "Paid successfully via {}, wallet address {}, amount {amount} VND",
             self.get_method_name(),
             self.wallet_address
         ))
@@ -105,7 +105,7 @@ fn pay_single<T: PaymentMethod>(method: &mut T, amount: u64) -> Result<String, S
 }
 
 fn run_pay_single(method: &mut impl PaymentMethod, amount: u64) {
-    // Đổi cách viết 1 tí
+    // Switching up the syntax a bit
     match pay_single(method, amount) {
         Ok(message) => println!("{message}"),
         Err(mesage) => println!("{mesage}"),
@@ -113,7 +113,7 @@ fn run_pay_single(method: &mut impl PaymentMethod, amount: u64) {
 }
 
 fn pay_all(methods: &mut [Box<dyn PaymentMethod>], amount: u64) {
-    // Ban đầu tôi địng tận dụng run_pay_single() vào vòng for nhưng method không cùng kiểu dữ liệu
+    // Initially I tried reusing run_pay_single() in the loop, but the methods don't share a single concrete type
     for method in methods {
         match method.process_payment(amount) {
             Ok(message) => println!("{message}"),
@@ -130,7 +130,7 @@ mod tests {
     fn test_credit_card_payment() {
         let mut credit = CreditCard {
             card_number: "4508 7500 1574 1019".to_string(),
-            holder_name: "Tao".to_string(),
+            holder_name: "John Doe".to_string(),
         };
 
         assert!(matches!(pay_single(&mut credit, 50_000_000), Ok(_)));
@@ -157,7 +157,7 @@ mod tests {
     fn test_dynamic_vec() {
         let credit = CreditCard {
             card_number: "4508 7500 1574 1019".to_string(),
-            holder_name: "Tao".to_string(),
+            holder_name: "John Doe".to_string(),
         };
         let momo = MomoWallet {
             phone: "0123456789".to_string(),

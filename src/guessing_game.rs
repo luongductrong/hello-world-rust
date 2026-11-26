@@ -8,7 +8,7 @@ pub fn run() {
     let mut tries: u32 = 0;
 
     let (won, tries) = loop {
-        let input = read_line_trimmed("Đoán số từ 1 đến 100: ");
+        let input = read_line_trimmed("Guess a number from 1 to 100: ");
 
         if input == "q" {
             break (false, tries);
@@ -17,13 +17,13 @@ pub fn run() {
         let input: u32 = match input.parse() {
             Ok(num) => num,
             Err(_) => {
-                println!("Vui lòng nhập số nguyên từ 1 đến 100!");
+                println!("Please enter an integer from 1 to 100!");
                 continue;
             }
         };
 
         if !(1..=100).contains(&input) {
-            println!("Vui lòng nhập số nguyên từ 1 đến 100!");
+            println!("Please enter an integer from 1 to 100!");
             continue;
         }
 
@@ -34,9 +34,9 @@ pub fn run() {
         }
 
         if input > secret {
-            println!("Quá lớn!");
+            println!("Too big!");
         } else {
-            println!("Quá nhỏ!");
+            println!("Too small!");
         }
 
         if tries >= MAX_TRIES {
@@ -44,11 +44,11 @@ pub fn run() {
         }
     };
 
-    let status = if won { "thắng" } else { "thua" };
+    let status = if won { "won" } else { "lost" };
 
-    println!("Bạn {status} sau {tries} lần chơi!");
+    println!("You {status} after {tries} tries!");
     if !won {
-        println!("Bật mí: Đáp án là {secret}");
+        println!("Spoiler: The answer was {secret}");
     }
 }
 
@@ -66,6 +66,6 @@ fn read_line_trimmed(prompt: &str) -> String {
     let mut input = String::new();
     io::stdin()
         .read_line(&mut input)
-        .expect("Không đọc được dữ liệu");
+        .expect("Failed to read input");
     input.trim().to_string()
 }

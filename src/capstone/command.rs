@@ -12,21 +12,21 @@ pub async fn cmd_submit_task(
     name: &str,
     task_type: TaskType,
 ) -> Result<String> {
-    ensure!(!name.trim().is_empty(), "Tên task không được để trống");
+    ensure!(!name.trim().is_empty(), "Task name cannot be empty");
 
     if engine.is_shutting_down().await {
-        bail!("Không thể nhận task mới: Hệ thống đang trong tiến trình tắt");
+        bail!("Cannot accept new task: System is shutting down");
     }
 
     engine
         .new_task(id, name, task_type)
         .await
-        .context("Lỗi khởi tạo task mới trong hệ thống")?;
+        .context("Failed to initialize new task in the engine")?;
 
     sender
         .send(id.to_string())
         .await
-        .context("Hàng đợi đã bị đóng hoặc quá tải (Queue Backpressure)")?;
+        .context("Queue is closed or overloaded (Queue Backpressure)")?;
 
     Ok(id.to_string())
 }
@@ -39,15 +39,15 @@ pub async fn cmd_cancel_task(engine: &SharedEngine, task_id: &str) -> Result<()>
     engine
         .cancel_task(task_id)
         .await
-        .with_context(|| format!("Không thể hủy task ID '{task_id}'"))
+        .with_context(|| format!("Failed to cancel task ID '{task_id}'"))
 }
 
 pub async fn cmd_shutdown_and_persist(engine: &SharedEngine, storage_path: &str) -> Result<()> {
-    // 1. Kích hoạt cờ tắt hệ thống để chặn ngay lập tức các task mới
+    // 1. Activate shutdown flag to immediately reject new tasks
     engine.mark_shutting_down().await;
-    println!("[Shutdown] Đã bật cờ shutdown, bắt đầu chờ các tác vụ đang chạy hoàn tất...");
+    println!("[Shutdown] Shutdown flag enabled, waiting for running tasks to complete...");
 
-    // 2. Chờ các task đang xử lý dở dang về đích (Drain queue)
+    // 2. Wait for in-flight tasks to finish (Drain queue)
     let start = Instant::now();
     let timeout = Duration::from_secs(3);
 
@@ -56,24 +56,24 @@ pub async fn cmd_shutdown_and_persist(engine: &SharedEngine, storage_path: &str)
         if !is_busy || start.elapsed() >= timeout {
             if is_busy {
                 println!(
-                    "[Shutdown] Cảnh báo: Hết thời gian chờ (Timeout 3s), buộc phải lưu snapshot hiện tại!"
+                    "[Shutdown] Warning: Wait timed out (3s Timeout), forcing current snapshot save!"
                 );
             } else {
-                println!("[Shutdown] Tất cả các task đang chạy đã hoàn thành an toàn!");
+                println!("[Shutdown] All running tasks completed safely!");
             }
             break;
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
 
-    // 3. Kết xuất snapshot và ghi xuống đĩa
+    // 3. Serialize snapshot and write to disk
     let snapshot = engine.get_snapshot().await;
     let content = serde_json::to_string_pretty(&snapshot)
-        .context("Lỗi chuyển đổi dữ liệu snapshot sang định dạng JSON")?;
+        .context("Failed to serialize snapshot data to JSON format")?;
 
     fs::write(storage_path, content)
-        .with_context(|| format!("Lỗi khi ghi dữ liệu snapshot vào file '{storage_path}'"))?;
+        .with_context(|| format!("Failed to write snapshot data to file '{storage_path}'"))?;
 
-    println!("[Shutdown] Đã lưu thành công snapshot hệ thống vào file: '{storage_path}'");
+    println!("[Shutdown] Successfully saved system snapshot to file: '{storage_path}'");
     Ok(())
 }

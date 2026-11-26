@@ -1,5 +1,5 @@
 pub fn run() {
-    let mut task = Task::new(1, "Học struct Rust");
+    let mut task = Task::new(1, "Learn Rust structs");
 
     println!("{task:#?}");
 
@@ -16,7 +16,7 @@ pub fn run() {
     let statuses = [
         TaskStatus::Todo,
         TaskStatus::InProgress { progress_pct: 50 },
-        TaskStatus::Blocked(String::from("Lười")),
+        TaskStatus::Blocked(String::from("Lazy")),
         TaskStatus::Done { minutes: 1726 },
     ];
 
@@ -24,7 +24,7 @@ pub fn run() {
         print!("{}", status.describe());
 
         if let TaskStatus::Blocked(reason) = status {
-            print!("  -> Cảnh báo: {reason}");
+            print!("  -> Warning: {reason}");
         }
 
         TaskStatus::print_if_done(status);
@@ -76,19 +76,19 @@ enum TaskStatus {
 impl TaskStatus {
     fn describe(&self) -> String {
         match self {
-            Self::Todo => String::from("Chưa làm"),
-            Self::InProgress { progress_pct } => format!("Đang làm ({progress_pct}%)"),
-            Self::Blocked(reason) => format!("Kẹt: {reason}"),
-            Self::Done { minutes } => format!("Đã xong trong {minutes} phút"),
+            Self::Todo => String::from("Not started"),
+            Self::InProgress { progress_pct } => format!("In progress ({progress_pct}%)"),
+            Self::Blocked(reason) => format!("Blocked: {reason}"),
+            Self::Done { minutes } => format!("Done in {minutes} minutes"),
         }
     }
 
     fn print_if_done(status: &TaskStatus) {
         let Self::Done { minutes } = status else {
-            println!("  -> Chưa hoàn thành");
+            println!("  -> Not completed yet");
             return;
         };
 
-        println!("  -> Đã tốn {minutes} phút");
+        println!("  -> Took {minutes} minutes");
     }
 }

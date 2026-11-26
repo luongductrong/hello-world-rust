@@ -1,4 +1,4 @@
-// Biến, Kiểu dữ liệu & Hàm
+// Variables, Data Types & Functions
 pub fn run() {
     const MAX: i32 = 100_000;
 
@@ -27,13 +27,13 @@ pub fn run() {
 
     let temp = celsius + 1.0;
     let status = if temp > 37.5 {
-        // điều kiện bắt buộc là bool
-        "Sốt"
+        // condition must be a bool
+        "Fever"
     } else {
-        "Bình thường"
+        "Normal"
     };
 
-    println!("Nhiệt độ: {temp}, Trạng thái: {status}");
+    println!("Temperature: {temp}, Status: {status}");
 
     hello_5_times();
     sorry_10_times();
@@ -46,7 +46,7 @@ pub fn run() {
 }
 
 fn add(a: i32, b: i32) -> i32 {
-    a + b // KHÔNG có ';' => đây là Expression
+    a + b // NO ';' => this is an Expression
 }
 
 fn c_to_f(celsius: f64) -> f64 {
@@ -105,20 +105,20 @@ fn check_temps() {
         let (f, is_fever) = analyze_temp(t);
 
         let status = if is_fever {
-            // điều kiện bắt buộc là bool
-            "Sốt"
+            // condition must be a bool
+            "Fever"
         } else {
-            "Bình thường"
+            "Normal"
         };
 
-        println!("{t}°C => {f:.1}°F ({status})"); // tránh thiếu dấu ";"
+        println!("{t}°C => {f:.1}°F ({status})"); // don't forget the ";"
     }
 }
 
 fn mock_shadowing() {
-    let input = "  38.2 \n"; // kiểu &str
-    let input = input.trim(); // vẫn tên `input`, bỏ khoảng trắng
-    let input: f64 = input.parse().unwrap(); // lưu ý khi dùng unwrap
+    let input = "  38.2 \n"; // &str type
+    let input = input.trim(); // still named `input`, whitespace trimmed
+    let input: f64 = input.parse().unwrap(); // be careful when using unwrap
 
     println!("Input: {input}")
 }

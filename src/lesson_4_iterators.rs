@@ -2,22 +2,22 @@ use std::collections::HashMap;
 
 pub fn run() {
     let i1 = OrderItem {
-        name: "Chuối".to_string(),
+        name: "Banana".to_string(),
         price: 2_000,
         quantity: 10,
     };
     let i2 = OrderItem {
-        name: "Thịt gà".to_string(),
+        name: "Chicken".to_string(),
         price: 120_000,
         quantity: 2,
     };
     let i3 = OrderItem {
-        name: "Gạo".to_string(),
+        name: "Rice".to_string(),
         price: 100_000,
         quantity: 1,
     };
     let i4 = OrderItem {
-        name: "Rau củ".to_string(),
+        name: "Vegetables".to_string(),
         price: 20_000,
         quantity: 2,
     };
@@ -26,17 +26,17 @@ pub fn run() {
         ..i1.clone()
     };
     let i6 = OrderItem {
-        name: "Sữa tươi".to_string(),
+        name: "Fresh milk".to_string(),
         price: 35_000,
         quantity: 2,
     };
     let i7 = OrderItem {
-        name: "Trứng gà".to_string(),
+        name: "Chicken eggs".to_string(),
         price: 30_000,
         quantity: 3,
     };
     let i8 = OrderItem {
-        name: "Cá hồi".to_string(),
+        name: "Salmon".to_string(),
         price: 250_000,
         quantity: 1,
     };
@@ -101,16 +101,16 @@ pub fn run() {
 
     if let Some(order) = Order::find_order(&orders, 1) {
         println!(
-            "Tổng số tiền đơn hàng {} là {}đ",
+            "Total amount for order {} is {} VND",
             order.id,
             order.total_price()
         );
     } else {
-        println!("Không tìm thấy đơn hàng này");
+        println!("Order not found");
     }
 
     println!(
-        "Tổng doanh thu hệ thống là {}đ",
+        "Total system revenue is {} VND",
         Order::total_revenue(&orders)
     );
 
@@ -121,20 +121,20 @@ pub fn run() {
 
     let analyzer = Order::sales_analyzer(&orders);
 
-    println!("\n{:<9} => Số lượng", "Sản phẩm");
+    println!("\n{:<13} => Quantity", "Product");
     analyzer
         .iter()
-        .for_each(|(key, value)| println!("{:<9} => {} cái", key, value));
+        .for_each(|(key, value)| println!("{:<13} => {} pcs", key, value));
 
     let analyzer2 = Order::sales_analyzer2(&orders);
 
-    println!("\n{:<9} => Số lượng", "Sản phẩm");
+    println!("\n{:<13} => Quantity", "Product");
     analyzer2
         .iter()
-        .for_each(|(key, value)| println!("{:<9} => {} cái", key, value));
+        .for_each(|(key, value)| println!("{:<13} => {} pcs", key, value));
 }
 
-// Chưa dùng tới PartialEq, Eq
+// PartialEq, Eq not used yet
 #[derive(Debug, Clone, Copy)]
 enum OrderStatus {
     Pending,
@@ -164,14 +164,14 @@ impl Order {
             .sum()
     }
 
-    // u64 đã rất lớn rồi
+    // u64 is already plenty big
     fn total_revenue(orders: &[Order]) -> u64 {
         orders
-            // order ở đây là &Order
+            // order here is &Order
             .iter()
-            // order ở filter này là &&Order
+            // order inside filter is &&Order
             .filter(|order| matches!(order.status, OrderStatus::Delivered))
-            // vậy sao ở đây là &Order chứ không phải &&&Order?
+            // so why is it &Order here instead of &&&Order?
             .map(|order| order.total_price())
             .sum()
     }
@@ -182,7 +182,7 @@ impl Order {
             .filter(|order| matches!(order.status, OrderStatus::Delivered))
             .flat_map(|order| order.items.iter())
             .filter(|item| item.price >= min_price)
-            // Dùng as_str()
+            // Use as_str()
             .map(|item| item.name.as_str())
             .collect::<Vec<_>>();
 
@@ -218,9 +218,9 @@ impl Order {
             .filter(|order| matches!(order.status, OrderStatus::Delivered))
             .flat_map(|order| order.items.iter())
             .fold(HashMap::new(), |mut acc, item| {
-                // .or_insert(0) trả về &mut u32 trỏ vào value trong map
+                // .or_insert(0) returns &mut u32 pointing to the value in the map
                 *acc.entry(&item.name).or_insert(0) += item.quantity;
-                acc // trả lại map tích lũy cho lượt sau
+                acc // return the accumulated map for the next iteration
             })
     }
 }

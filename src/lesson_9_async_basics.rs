@@ -1,23 +1,23 @@
 pub async fn run() {
-    println!("\n=== PHẦN 1: Lazy Future ===");
+    println!("\n=== PART 1: Lazy Future ===");
     let fut = lazy_task(99);
 
-    println!("--> Đã tạo future 99 nhưng chưa gọi .await!");
+    println!("--> Created future 99 without calling .await yet!");
     tokio::time::sleep(std::time::Duration::from_millis(50)).await;
 
     let result = fut.await;
 
-    println!("Kết quả nhận được: {result}");
+    println!("Received result: {result}");
 
-    println!("\n=== PHẦN 2: tokio::join! Dashboard ===");
+    println!("\n=== PART 2: tokio::join! Dashboard ===");
     (load_dashboard().await).unwrap();
 }
 
 async fn lazy_task(id: u32) -> String {
-    println!("[Task {id}] Bắt đầu chạy...");
+    println!("[Task {id}] Starting...");
     tokio::time::sleep(std::time::Duration::from_millis(100)).await;
 
-    format!("Kết quả task {id}")
+    format!("Result from task {id}")
 }
 
 async fn fetch_user_name() -> anyhow::Result<String> {
@@ -51,8 +51,8 @@ async fn load_dashboard() -> anyhow::Result<()> {
     let duration = start.elapsed();
 
     println!("--- DASHBOARD ---");
-    println!("Người dùng: {user}\nThông báo chưa đọc: {notif}\nSố dư ví: {balance}đ");
-    println!("Thời gian tải dashboard: {duration:?} (Nhanh gấp đôi so với chạy tuần tự 370ms!)");
+    println!("User: {user}\nUnread notifications: {notif}\nWallet balance: {balance} VND");
+    println!("Dashboard load time: {duration:?} (More than 2x faster than sequential 370ms!)");
 
     Ok(())
 }

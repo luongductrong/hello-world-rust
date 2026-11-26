@@ -22,20 +22,20 @@ pub fn run() {
     print_command(&command_2);
 
     let Some(payload) = pick_longer_payload(&command_1, &command_2) else {
-        println!("Không có payload hợp lệ");
+        println!("No valid payload found");
         return;
     };
 
     println!("Longer payload: {}", payload);
 
-    // THỬ NGHIỆM
-    // let com_temp; // 1. Khai báo biến ở scope ngoài
+    // EXPERIMENT
+    // let com_temp; // 1. Declare variable in the outer scope
     // {
-    // let temp = String::from("QUERY temp_cmd"); // 2. `temp` được cấp phát trên Heap
-    // com_temp = parse_command(&temp).unwrap(); // 3. `com_temp` mượn lát cắt &str từ `temp`
-    // } // 4. Hết scope: `temp` bị DROP và thu hồi bộ nhớ ngay lập tức!
+    // let temp = String::from("QUERY temp_cmd"); // 2. `temp` is allocated on the Heap
+    // com_temp = parse_command(&temp).unwrap(); // 3. `com_temp` borrows an &str slice from `temp`
+    // } // 4. End of scope: `temp` is DROPPED and freed immediately!
 
-    // print_command(&com_temp); // BORROW CHECKER VẢ NGAY LẬP TỨC:
+    // print_command(&com_temp); // BORROW CHECKER SLAPS IMMEDIATELY:
     // `temp` does not live long enough
     // `temp` dropped here while still borrowed
 
@@ -79,15 +79,15 @@ fn parse_command(raw: &str) -> Result<CommandView<'_>, &str> {
 
     let action = strings
         .next()
-        .ok_or("Lệnh không đúng định dạng tối thiểu (thiếu action hoặc target)")?;
+        .ok_or("Command does not match minimal format (missing action or target)")?;
     let target = strings
         .next()
-        .ok_or("Lệnh không đúng định dạng tối thiểu (thiếu action hoặc target)")?;
+        .ok_or("Command does not match minimal format (missing action or target)")?;
 
     let payload = strings
         .next()
-        // and_then() phù hợp khi closure trả về Option
-        // map() phù hợp khi closure trả về giá trị thông thường
+        // and_then() fits when the closure returns Option
+        // map() fits when the closure returns a regular value
         .and_then(|p| p.strip_prefix("payload:").filter(|&p| !p.trim().is_empty()));
 
     Ok(CommandView {

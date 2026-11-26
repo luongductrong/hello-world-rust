@@ -15,16 +15,16 @@ pub fn run() {
             let thread_id = std::thread::current().id();
             std::thread::sleep(std::time::Duration::from_millis(50));
             let mut guard = state_clone.lock().unwrap();
-            guard.deposit(100_000, "Thưởng KPI");
+            guard.deposit(100_000, "KPI bonus");
 
             println!(
-                "[Thread {thread_id:?}] Giao dịch thành công, số dư tạm thời: {}đ",
+                "[Thread {thread_id:?}] Transaction succeeded, temporary balance: {} VND",
                 guard.balance
             );
         });
         handles.push(handle);
     }
-    // 1 tí boilerplate nhưng kệ đi
+    // A bit of boilerplate, but it's fine
     for _ in 1..=5 {
         let state_clone = Arc::clone(&account_state);
 
@@ -32,10 +32,10 @@ pub fn run() {
             let thread_id = std::thread::current().id();
             std::thread::sleep(std::time::Duration::from_millis(50));
             let mut guard = state_clone.lock().unwrap();
-            guard.withdraw(50_000, "Uống cà phê");
+            guard.withdraw(50_000, "Coffee");
 
             println!(
-                "[Thread {thread_id:?}] Giao dịch thành công, số dư tạm thời: {}đ",
+                "[Thread {thread_id:?}] Transaction succeeded, temporary balance: {} VND",
                 guard.balance
             );
         });
@@ -62,7 +62,7 @@ pub fn run() {
 
             let guard = state_clone.read().unwrap();
             println!(
-                "[Reader {thread_id:?}] Hệ thống bảo trì: {}.",
+                "[Reader {thread_id:?}] System maintenance: {}.",
                 guard.is_maintenance
             );
         });
@@ -80,12 +80,12 @@ pub fn run() {
         handle.join().unwrap();
     }
 
-    println!("===== Nghiệm thu =====");
+    println!("===== Verification =====");
     println!("Count: {}", Arc::strong_count(&account_state));
 
     let guard = account_state.lock().unwrap();
     println!(
-        "Tài khoản: {}, số dư cuối: {}đ",
+        "Account: {}, final balance: {} VND",
         guard.account_number, guard.balance
     );
 
@@ -95,7 +95,7 @@ pub fn run() {
 
     let guard = system_state.read().unwrap();
     println!(
-        "Bảo trì: {}, Người dùng: {}",
+        "Maintenance: {}, Active users: {}",
         guard.is_maintenance, guard.active_users
     );
 }
@@ -116,12 +116,12 @@ impl BankAccount {
     }
     fn deposit(&mut self, amount: u64, note: &str) {
         self.balance = self.balance.saturating_add(amount);
-        self.transactions.push(format!("+{amount}đ: {note}"));
+        self.transactions.push(format!("+{amount} VND: {note}"));
     }
     fn withdraw(&mut self, amount: u64, note: &str) -> bool {
         if self.balance >= amount {
             self.balance -= amount;
-            self.transactions.push(format!("-{amount}đ: {note}"));
+            self.transactions.push(format!("-{amount} VND: {note}"));
             true
         } else {
             false

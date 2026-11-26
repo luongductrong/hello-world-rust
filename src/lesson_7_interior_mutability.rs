@@ -2,33 +2,33 @@ use std::cell::RefCell;
 use std::sync::{Mutex, RwLock};
 
 pub fn run() {
-    println!("=== PHẦN 1: RefCell Logger ===");
+    println!("=== PART 1: RefCell Logger ===");
     let logger = LocalLogger::new();
-    logger.log("Khởi tạo");
-    logger.log("Kết thúc");
+    logger.log("Initialize");
+    logger.log("Finish");
     logger.print_logs();
 
     // thread 'main' (17168) panicked at src\lesson_7_interior_mutability.rs:24:19:
     // RefCell already borrowed
-    // => Chủ động đóng scope sớm
+    // => Explicitly close scope early
     {
         let _r = logger.logs.borrow();
     }
     logger.log("test");
 
-    println!("\n=== PHẦN 2: Mutex Metrics ===");
+    println!("\n=== PART 2: Mutex Metrics ===");
     let metrics = SafeMetrics::new();
     metrics.increment();
     metrics.increment();
     metrics.increment();
     metrics.increment();
-    println!("Metrics Count sau khi tăng: {}", metrics.get_count());
+    println!("Metrics Count after increments: {}", metrics.get_count());
 
-    println!("\n=== PHẦN 3: RwLock App Config ===");
+    println!("\n=== PART 3: RwLock App Config ===");
     let config = AppConfig::new("Light Mode");
-    println!("Theme ban đầu: {}", config.get_theme());
+    println!("Initial theme: {}", config.get_theme());
 
-    // Deadlock luồng ghi nếu 4 luồng đọc không kết thúc (vì đang ở main thread)
+    // Writer deadlock if the 4 reader guards don't drop first (since we're on the main thread)
     {
         let _t1 = config.theme.read().unwrap();
         let _t2 = config.theme.read().unwrap();
@@ -37,7 +37,7 @@ pub fn run() {
     }
 
     config.update_theme("Dark Mode");
-    println!("Theme sau cập nhật: {}", config.get_theme());
+    println!("Updated theme: {}", config.get_theme());
 }
 
 struct LocalLogger {
@@ -62,7 +62,7 @@ impl LocalLogger {
         self.logs.borrow_mut().push(msg.to_string());
     }
     fn print_logs(&self) {
-        // self.logs.borrow() trả về Ref<Vec<T>> chứ không phải Vec<T>
+        // self.logs.borrow() returns Ref<Vec<T>> rather than Vec<T>
         for (i, log) in self.logs.borrow().iter().enumerate() {
             println!("[RefCell] Log {}: {log}", i + 1);
         }

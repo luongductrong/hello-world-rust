@@ -30,12 +30,12 @@ async fn worker(worker_id: usize, rx: SharedRx, engine: SharedEngine) {
         let task_type = match engine.claim_task(&task_id).await {
             Ok(t) => t,
             Err(err) => {
-                println!("[Worker {worker_id}] Bỏ qua task {task_id}: {err}");
+                println!("[Worker {worker_id}] Skipping task {task_id}: {err}");
                 continue;
             }
         };
 
-        println!("[Worker {worker_id}] Bắt đầu xử lý task '{task_id}'...");
+        println!("[Worker {worker_id}] Starting to process task '{task_id}'...");
 
         let outcome = match task_type {
             TaskType::IoBound {
@@ -44,9 +44,9 @@ async fn worker(worker_id: usize, rx: SharedRx, engine: SharedEngine) {
             } => {
                 let checksum = cal_io_bound_checksum(&url, simulated_delay_ms).await;
                 if checksum == 0 {
-                    Err("Lỗi tính toán: Mã băm không hợp lệ (checksum == 0)".to_string())
+                    Err("Computation error: Invalid hash (checksum == 0)".to_string())
                 } else {
-                    Ok((format!("Đã tải xong nội dung từ: {url}"), checksum))
+                    Ok((format!("Finished downloading content from: {url}"), checksum))
                 }
             }
             TaskType::CpuBound {
@@ -54,17 +54,17 @@ async fn worker(worker_id: usize, rx: SharedRx, engine: SharedEngine) {
                 complexity,
             } => match cal_cpu_bound_checksum(payload_size, complexity).await {
                 Ok(checksum) => Ok((
-                    format!("Đã hoàn tất tính toán {payload_size} phần tử"),
+                    format!("Finished computing {payload_size} elements"),
                     checksum,
                 )),
-                Err(err) => Err(format!("Lỗi luồng tính toán CPU: {err}")),
+                Err(err) => Err(format!("CPU worker thread error: {err}")),
             },
         };
 
         if let Err(e) = engine.finish_task(&task_id, outcome).await {
-            println!("[Worker {worker_id}] Lỗi khi cập nhật task {task_id}: {e}");
+            println!("[Worker {worker_id}] Error updating task {task_id}: {e}");
         } else {
-            println!("[Worker {worker_id}] Hoàn thành cập nhật task '{task_id}'.");
+            println!("[Worker {worker_id}] Finished updating task '{task_id}'.");
         }
     }
 }

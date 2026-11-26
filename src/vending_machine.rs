@@ -4,9 +4,9 @@ use std::io::{self, Write};
 const PWORD: &str = "aZaZ";
 
 pub fn run() {
-    let slot1 = DrinkSlot::new(1, "Nước suối", 10_000, 2);
-    let slot2 = DrinkSlot::new(2, "Trà đào", 25_000, 1);
-    let slot3 = DrinkSlot::new(3, "Cà phê", 30_000, 0);
+    let slot1 = DrinkSlot::new(1, "Bottled Water", 10_000, 2);
+    let slot2 = DrinkSlot::new(2, "Peach Tea", 25_000, 1);
+    let slot3 = DrinkSlot::new(3, "Coffee", 30_000, 0);
 
     let mut machine = VendingMachine::new([slot1, slot2, slot3]);
 
@@ -16,11 +16,11 @@ pub fn run() {
         match step {
             StepMenu::Main => {
                 println!(
-                    "\nChào mừng quý khách:\n  1. Nạp tiền\n  2. Hoàn tiền thừa\n  3. Xem số dư\n  4. Xem menu & Mua hàng\n  <PassWord>. Kết sổ, tắt máy"
+                    "\nWelcome, valued customer:\n  1. Top up\n  2. Refund change\n  3. View balance\n  4. View menu & Buy\n  <PassWord>. Close register & power off"
                 );
 
-                let Ok(input) = read_line_trimmed("Nhập lựa chọn: ") else {
-                    println!("Opps. Tôi đình công rồi, thử lại sau nhé\n");
+                let Ok(input) = read_line_trimmed("Enter your choice: ") else {
+                    println!("Oops. I'm on strike, try again later\n");
                     break;
                 };
 
@@ -31,21 +31,21 @@ pub fn run() {
                     }
                     "1" => step = StepMenu::TopUp,
                     "2" => match machine.withdraw() {
-                        Some(amount) => println!("Đã rút thành công {amount}đ"),
-                        None => println!("Thất bại, làm gì có tiền mà rút"),
+                        Some(amount) => println!("Successfully withdrew {amount} VND"),
+                        None => println!("Failed, you don't even have any money to withdraw"),
                     },
                     "3" => machine.view_balance(),
                     "4" => step = StepMenu::Drink,
-                    _ => println!("Biết đọc không cưng?\n"),
+                    _ => println!("Can you even read, honey?\n"),
                 }
                 continue;
             }
             StepMenu::Drink => {
                 machine.view_menu();
-                println!("    q. Quay lại");
+                println!("    q. Back");
 
-                let Ok(input) = read_line_trimmed("Nhập lựa chọn: ") else {
-                    println!("Opps. Tôi đình công rồi, thử lại sau nhé\n");
+                let Ok(input) = read_line_trimmed("Enter your choice: ") else {
+                    println!("Oops. I'm on strike, try again later\n");
                     break;
                 };
 
@@ -57,7 +57,7 @@ pub fn run() {
                 let drink_id: u8 = match input.parse() {
                     Ok(out) => out,
                     Err(_) => {
-                        println!("Lựa chọn không hợp lệ");
+                        println!("Invalid choice");
                         continue;
                     }
                 };
@@ -65,28 +65,28 @@ pub fn run() {
                 match machine.buy_drink(drink_id) {
                     Ok((drink_name, remaining_balance)) => {
                         println!(
-                            "Mua thành công {drink_name}\nSố dư còn lại là {remaining_balance}đ"
+                            "Successfully bought {drink_name}\nRemaining balance is {remaining_balance} VND"
                         );
                         step = StepMenu::Main;
                     }
                     Err(err) => match err {
                         MachineError::NotFound { id } => {
-                            println!("Chỗ chụy không có món số {id} này cưng ơi");
+                            println!("We don't carry item #{id} here, sweetie");
                         }
                         MachineError::OutOfStock { name } => {
-                            println!("Ui, mình hết {name} rồi bạn ơi, thử lại món khác nhé");
+                            println!("Oh, we're out of {name}, friend, please try another drink");
                         }
                         MachineError::NotEnoughMoney {
                             drink_price,
                             remaining_balance,
                         } => {
                             println!(
-                                "Nạp thêm đi trời, món này {drink_price}đ, nạp thêm ít nhất {}đ nữa nhé",
+                                "Come on, top up more! This item costs {drink_price} VND, add at least {} VND more",
                                 drink_price - remaining_balance
                             );
                         }
                         MachineError::Format(str) => {
-                            println!("Chịu: {str}")
+                            println!("Error: {str}")
                         }
                     },
                 }
@@ -94,11 +94,11 @@ pub fn run() {
             }
             StepMenu::TopUp => {
                 println!(
-                    "\nMến chào phú ông phú bà, nạp nhiều nhiều vào nhé!\nNhập số tiền muốn nộp hoặc \"q\" để quay lại."
+                    "\nWelcome rich folks, top up generously!\nEnter the amount to deposit or \"q\" to go back."
                 );
 
-                let Ok(input) = read_line_trimmed("Nhập số tiền: ") else {
-                    println!("Opps. Tôi đình công rồi, thử lại sau nhé\n");
+                let Ok(input) = read_line_trimmed("Enter amount: ") else {
+                    println!("Oops. I'm on strike, try again later\n");
                     break;
                 };
 
@@ -110,24 +110,24 @@ pub fn run() {
                 let input: u32 = match input.parse() {
                     Ok(out) => out,
                     Err(_) => {
-                        println!("Lựa chọn không hợp lệ");
+                        println!("Invalid choice");
                         continue;
                     }
                 };
 
                 if input == 0 {
-                    println!("Nạp 0đ là đã muốn nạp chưa? Hay không có tiền?");
+                    println!("Topping up 0 VND? Do you even want to pay, or are you broke?");
                     continue;
                 }
 
                 let Some((amount, new_balance)) = machine.top_up(input) else {
                     println!(
-                        "Opps, chúng tôi bán nước chứ không rửa tiền. Bạn có cần địa chỉ ngân hàng gần nhất không?"
+                        "Oops, we sell drinks, not launder money. Need the address of the nearest bank?"
                     );
                     continue;
                 };
 
-                println!("Đã nạp thành công {amount}đ, số dư hiện tại là {new_balance}đ");
+                println!("Successfully deposited {amount} VND, current balance is {new_balance} VND");
 
                 step = StepMenu::Main;
                 continue;
@@ -186,11 +186,11 @@ impl DrinkSlot {
     fn describe(&self) -> String {
         let quantity = self.quantity;
         let status = if quantity > 0 {
-            format!("SL: {quantity}")
+            format!("Qty: {quantity}")
         } else {
-            String::from("Hết hàng")
+            String::from("Out of stock")
         };
-        format!("#{} {:<9} - {}đ ({status})", self.id, self.name, self.price)
+        format!("#{} {:<13} - {} VND ({status})", self.id, self.name, self.price)
     }
 
     fn is_in_stock(&self) -> bool {
@@ -217,7 +217,7 @@ impl VendingMachine {
     }
 
     fn view_menu(&self) {
-        println!("\n\nĐể xem hôm nay còn món gì, chắc tại ế:");
+        println!("\n\nLet's see what's left today, probably unsold:");
         for slot in &self.slots {
             println!("    {}", slot.describe());
         }
@@ -244,12 +244,12 @@ impl VendingMachine {
     }
 
     fn view_balance(&self) {
-        println!("Số dư hiện tại là {}đ", self.balance);
+        println!("Current balance is {} VND", self.balance);
     }
 
     fn close(self) {
-        println!("-> Doanh thu tổng cộng: {}", self.revenue);
-        println!("Chụy đi ngủ đây, không bán nữa, byeeeeee");
+        println!("-> Total revenue: {}", self.revenue);
+        println!("I'm going to bed, closed for business, byeeeeee");
     }
 
     fn buy_drink(&mut self, id: u8) -> Result<(&str, u32), MachineError> {
@@ -280,13 +280,13 @@ fn read_line_trimmed(prompt: &str) -> Result<String, MachineError> {
     let mut input: String = String::new();
 
     let Ok(_) = io::stdout().flush() else {
-        return Err(MachineError::Format(String::from("Đã xảy ra lỗi")));
+        return Err(MachineError::Format(String::from("An error occurred")));
     };
 
     match io::stdin().read_line(&mut input) {
-        Ok(0) => return Err(MachineError::Format(String::from("Lỗi nhập liệu"))),
+        Ok(0) => return Err(MachineError::Format(String::from("Input error"))),
         Ok(_) => {}
-        Err(_) => return Err(MachineError::Format(String::from("Không đọc được dữ liệu"))),
+        Err(_) => return Err(MachineError::Format(String::from("Failed to read input"))),
     }
 
     Ok(input.trim().to_string())

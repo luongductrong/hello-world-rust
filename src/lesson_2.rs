@@ -1,12 +1,12 @@
 // Ownership, Borrowing & Slices
 
 pub fn run() {
-    // Đoạn A
+    // Part A
     let a = String::from("hello");
     let b = a.clone();
     println!("{a} - {b}");
 
-    // Đoạn B
+    // Part B
     fn print_len(s: &str) {
         println!("len = {}", s.len());
     }
@@ -42,9 +42,9 @@ pub fn run() {
         s
     }
 
-    let mut sentence = String::from("Xin chào Rust");
+    let mut sentence = String::from("Hello Rust");
     let word = first_word(&sentence);
 
-    println!("Từ đầu: {word}");
+    println!("First word: {word}");
     sentence.clear();
 }

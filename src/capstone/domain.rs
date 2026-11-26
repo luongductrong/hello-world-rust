@@ -2,19 +2,19 @@ use serde::{Deserialize, Serialize};
 
 #[derive(thiserror::Error, Debug)]
 pub enum EngineError {
-    #[error("Không tìm thấy task với ID: {0}")]
+    #[error("Task not found with ID: {0}")]
     TaskNotFound(String),
 
-    #[error("Thay đổi trạng thái không hợp lệ: {0}")]
+    #[error("Invalid status transition: {0}")]
     InvalidStatusTransition(String),
 
-    #[error("Lỗi đọc/ghi file: {0}")]
+    #[error("File read/write error: {0}")]
     StorageError(#[from] std::io::Error),
 
-    #[error("Lỗi chuyển đổi dữ liệu JSON: {0}")]
+    #[error("JSON serialization error: {0}")]
     SerializationError(#[from] serde_json::Error),
 
-    #[error("Lỗi hệ thống: {0}")]
+    #[error("System error: {0}")]
     SystemError(String),
 }
 
@@ -81,7 +81,7 @@ impl Task {
     pub fn start_processing(&mut self) -> Result<(), EngineError> {
         if !matches!(self.status, TaskStatus::Pending) {
             return Err(EngineError::InvalidStatusTransition(format!(
-                "Chỉ có thể bắt đầu xử lý task đang ở trạng thái Pending (hiện tại: {:?})",
+                "Can only start processing a task in Pending status (current: {:?})",
                 self.status
             )));
         }
@@ -92,7 +92,7 @@ impl Task {
     pub fn complete(&mut self, result: String, checksum: u64) -> Result<(), EngineError> {
         if !matches!(self.status, TaskStatus::Processing) {
             return Err(EngineError::InvalidStatusTransition(format!(
-                "Chỉ có thể hoàn thành task đang ở trạng thái Processing (hiện tại: {:?})",
+                "Can only complete a task in Processing status (current: {:?})",
                 self.status
             )));
         }
@@ -103,7 +103,7 @@ impl Task {
     pub fn fail(&mut self, reason: &str) -> Result<(), EngineError> {
         if !matches!(self.status, TaskStatus::Processing) {
             return Err(EngineError::InvalidStatusTransition(format!(
-                "Chỉ có thể đánh dấu thất bại task đang ở trạng thái Processing (hiện tại: {:?})",
+                "Can only fail a task in Processing status (current: {:?})",
                 self.status
             )));
         }
@@ -114,7 +114,7 @@ impl Task {
     pub fn cancel(&mut self) -> Result<(), EngineError> {
         if !matches!(self.status, TaskStatus::Pending | TaskStatus::Processing) {
             return Err(EngineError::InvalidStatusTransition(format!(
-                "Không thể hủy task đã kết thúc hoặc đã hủy (hiện tại: {:?})",
+                "Cannot cancel a finished or already cancelled task (current: {:?})",
                 self.status
             )));
         }

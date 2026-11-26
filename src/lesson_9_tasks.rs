@@ -2,7 +2,7 @@ pub async fn run() {
     let mut total_bytes = 0_u64;
     let mut handles = Vec::new();
     let start = std::time::Instant::now();
-    println!("\n=== BẮT ĐẦU CHẠY 1.000 ASYNC TASKS VỚI TOKIO::SPAWN ===");
+    println!("\n=== STARTING 1,000 ASYNC TASKS WITH TOKIO::SPAWN ===");
 
     for id in 1..=1_000 {
         let handle = tokio::spawn(async move { simulate_download(id).await });
@@ -17,14 +17,14 @@ pub async fn run() {
 
     let duration = start.elapsed();
 
-    println!("Hoàn thành toàn bộ 1.000 tasks!");
-    println!("Tổng số bytes tải được: {total_bytes} bytes");
+    println!("Completed all 1,000 tasks!");
+    println!("Total bytes downloaded: {total_bytes} bytes");
     println!(
-        "Thời gian chạy thực tế: {duration:?} (Cực kỳ khủng khiếp: 1.000 tasks hoàn thành trong tích tắc!)"
+        "Actual elapsed time: {duration:?} (Blazing fast: 1,000 tasks finished in an instant!)"
     );
 
     // TEST
-    // let local_text = String::from("cục bộ");
+    // let local_text = String::from("local");
     // let slice = &local_text;
 
     // `local_text` does not live long enough

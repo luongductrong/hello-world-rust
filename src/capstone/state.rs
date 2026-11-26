@@ -204,7 +204,7 @@ pub fn load_persist(storage_path: &str) -> Result<EngineState, EngineError> {
     let content = fs::read_to_string(storage_path)?;
     if !content.trim().is_empty() {
         let mut snapshot: EngineState = serde_json::from_str(&content)?;
-        // Khi nạp lại trạng thái cũ từ đĩa, luôn reset cờ shutdown về false để hệ thống sẵn sàng hoạt động
+        // When reloading saved state from disk, always reset the shutdown flag to false so the system is ready to run
         snapshot.is_shutting_down = false;
         return Ok(snapshot);
     }

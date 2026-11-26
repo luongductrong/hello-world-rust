@@ -18,14 +18,14 @@ pub async fn run() {
     }
 
     for handle in handles {
-        // handle chạy tuần tự vì register_session giữ guard qua await
+        // handles run sequentially because register_session holds the guard across .await
         handle.await.unwrap();
     }
 
     let ticker = tokio::spawn(async {
         for i in 1..=5 {
             tokio::time::sleep(tokio::time::Duration::from_millis(30)).await;
-            println!("[UI/EventLoop] Timestep {i} - Vẫn phản hồi cực mượt!");
+            println!("[UI/EventLoop] Timestep {i} - Still responding smoothly!");
         }
     });
 
@@ -55,7 +55,7 @@ impl AsyncSessionManager {
         guard.push(format!("TOKEN_{user}"));
 
         println!(
-            "[Auth] Đăng ký thành công cho {user}, tổng sessions: {}",
+            "[Auth] Successfully registered session for {user}, total sessions: {}",
             guard.len()
         );
     }

@@ -2,20 +2,20 @@ use std::fmt::Display;
 
 pub fn run() {
     let p1 = Product {
-        name: "Mô hình siêu nhân".to_string(),
+        name: "Superhero figure".to_string(),
         price: 500_000,
     };
     let p2 = Product {
-        name: "Mô hình công chúa".to_string(),
+        name: "Princess figure".to_string(),
         price: u32::MAX,
     };
     let p3 = Product {
-        name: "Mô hình thằng bạn".to_string(),
+        name: "Buddy figure".to_string(),
         price: 0,
     };
 
     let e1 = Employee {
-        name: "Lượng Đức Trọng".to_string(),
+        name: "Luong Duc Trong".to_string(),
         department: "Eat and Sleep department".to_string(),
     };
 
@@ -24,7 +24,7 @@ pub fn run() {
     println!("{e1}");
 
     println!("------------------");
-    let ps = vec![p1, p2, p3]; // p1, p2, p3 moved ở đây
+    let ps = vec![p1, p2, p3]; // p1, p2, p3 moved here
 
     let best_models = filter_by(&ps, |model| model.price > 100_000);
 
@@ -37,7 +37,7 @@ pub fn run() {
 
     println!("------------------");
     let page = Page {
-        items: ps, // ps moved ở đây
+        items: ps, // ps moved here
         page_index: 0,
     };
 
@@ -67,13 +67,13 @@ struct Page<T> {
 
 impl Describable for Product {
     fn sumarize(&self) -> String {
-        format!("Sản phẩm: {} ({}đ)", self.name, self.price)
+        format!("Product: {} ({} VND)", self.name, self.price)
     }
 }
 
 impl Describable for Employee {
     fn sumarize(&self) -> String {
-        format!("Nhân viên: {} ({})", self.name, self.department)
+        format!("Employee: {} ({})", self.name, self.department)
     }
 }
 
@@ -91,7 +91,7 @@ impl Display for Employee {
 
 impl<T: Display> Page<T> {
     fn format_page(&self) -> String {
-        let header_str = format!("--- Trang {} ---\n", self.page_index + 1);
+        let header_str = format!("--- Page {} ---\n", self.page_index + 1);
 
         let items_str = self
             .items
@@ -103,7 +103,7 @@ impl<T: Display> Page<T> {
         format!("{header_str}{items_str}")
     }
 
-    // Bạn đã chỉ tôi tách dữ liệu ra khỏi side-effect để tiện test
+    // You taught me to separate data formatting from side-effects for easier testing
     fn display_page(&self) {
         println!("{}", self.format_page());
     }
@@ -112,22 +112,22 @@ impl<T: Display> Page<T> {
 fn print_all<T: Display>(inputs: &[T]) {
     inputs
         .iter()
-        // Tôi tự tìm hiểu cái này
+        // Figured this one out myself
         .enumerate()
         .for_each(|(i, x)| println!("{}. {x}", i + 1));
 }
 
 fn filter_by<T: Clone, F>(inputs: &[T], filter_fn: F) -> Vec<T>
 where
-    F: Fn(&T) -> bool, // đoạn này tôi cũng phải nhờ cứu viện chứ không biết cú pháp Fn(&T) -> bool
+    F: Fn(&T) -> bool, // needed help on this part since I didn't know the Fn(&T) -> bool syntax
 {
     inputs
         .iter()
         .filter(|i| filter_fn(i))
-        // Dùng cloned để đổi &T -> T
+        // Use cloned to convert &T -> T
         .cloned()
         .collect::<Vec<_>>()
-    // đánh giá: hơi lú
+    // verdict: kinda trippy
 }
 
 #[cfg(test)]
@@ -137,15 +137,15 @@ mod tests {
     #[test]
     fn test_filter_by() {
         let p1 = Product {
-            name: "Mô hình siêu nhân".to_string(),
+            name: "Superhero figure".to_string(),
             price: 500_000,
         };
         let p2 = Product {
-            name: "Mô hình công chúa".to_string(),
+            name: "Princess figure".to_string(),
             price: u32::MAX,
         };
         let p3 = Product {
-            name: "Mô hình thằng bạn".to_string(),
+            name: "Buddy figure".to_string(),
             price: 0,
         };
 
@@ -153,18 +153,18 @@ mod tests {
         let results = filter_by(&ps, |model| model.price > 100_000);
 
         assert_eq!(results.len(), 2);
-        // Bạn (session khác) vừa chỉ tôi so sánh Vec
+        // You (in another session) just showed me how to compare Vecs
         assert_eq!(results, vec![p1.clone(), p2.clone()]);
     }
 
     #[test]
     fn test_page() {
         let p1 = Product {
-            name: "Mô hình siêu nhân".to_string(),
+            name: "Superhero figure".to_string(),
             price: 500_000,
         };
         let p2 = Product {
-            name: "Mô hình công chúa".to_string(),
+            name: "Princess figure".to_string(),
             price: u32::MAX,
         };
 
@@ -174,12 +174,12 @@ mod tests {
         };
 
         let e1 = Employee {
-            name: "Lượng Đức Trọng".to_string(),
-            department: "Phòng ban phụ trách ăn và ngủ".to_string(),
+            name: "Luong Duc Trong".to_string(),
+            department: "Department of Eating and Sleeping".to_string(),
         };
         let e2 = Employee {
-            name: "Trọng Lượng Đức".to_string(),
-            department: "Phòng ban phụ trách ngủ và ăn".to_string(),
+            name: "Trong Luong Duc".to_string(),
+            department: "Department of Sleeping and Eating".to_string(),
         };
 
         let es_page = Page {
@@ -187,11 +187,11 @@ mod tests {
             items: vec![e1, e2],
         };
 
-        assert!(ps_page.format_page().contains("--- Trang 1 ---"));
+        assert!(ps_page.format_page().contains("--- Page 1 ---"));
         assert!(
             es_page
                 .format_page()
-                .contains("Nhân viên: Lượng Đức Trọng (Phòng ban phụ trách ăn và ngủ)")
+                .contains("Employee: Luong Duc Trong (Department of Eating and Sleeping)")
         );
     }
 }

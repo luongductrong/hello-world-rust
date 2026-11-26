@@ -11,50 +11,50 @@ const STORAGE_FILE: &str = "nexus_data.json";
 
 pub async fn run() {
     println!("========================================================================");
-    println!("KHỞI ĐỘNG HỆ THỐNG: NEXUS ASYNC TASK & STATE ENGINE");
+    println!("STARTING SYSTEM: NEXUS ASYNC TASK & STATE ENGINE");
     println!("========================================================================");
 
-    // 1. Khởi tạo Kênh truyền mpsc (Buffer 100)
+    // 1. Initialize mpsc channel (Buffer 100)
     let (tx, rx) = mpsc::channel::<String>(100);
     let shared_rx = Arc::new(Mutex::new(rx));
 
-    // 2. Khôi phục trạng thái từ đĩa nếu có
-    println!("\n[1. Khởi tạo & Tải Dữ Liệu]");
+    // 2. Restore state from disk if available
+    println!("\n[1. Initialization & Data Loading]");
     let loaded_state = match state::load_persist(STORAGE_FILE) {
         Ok(state) => {
             println!(
-                "Đã tải thành công snapshot cũ: {} task(s), đã xử lý: {}",
+                "Successfully loaded previous snapshot: {} task(s), processed: {}",
                 state.tasks.len(),
                 state.total_processed
             );
             Some(state)
         }
         Err(err) => {
-            println!("Chưa có dữ liệu cũ hoặc lỗi đọc file: {err:#}. Khởi tạo state mới.");
+            println!("No previous data or failed to read file: {err:#}. Initializing new state.");
             None
         }
     };
 
     let engine = state::SharedEngine::new(loaded_state);
 
-    // 3. Khởi chạy 2 Background Workers
-    println!("\n[2. Khởi Chạy Worker Pool]");
+    // 3. Spawn 2 Background Workers
+    println!("\n[2. Starting Worker Pool]");
     worker::run_workers(&shared_rx, &engine).await;
-    println!("Đã khởi chạy 2 Tokio Background Workers sẵn sàng nhận việc.");
+    println!("Started 2 Tokio Background Workers ready for tasks.");
 
-    // 4. Bật Background Monitor Logger
+    // 4. Start Background Monitor Logger
     let monitor_handle = worker::logger(&engine);
 
-    // 5. Gửi Workloads (Các tác vụ đa dạng)
-    println!("\n[3. Đẩy Tác Vụ Vào Hệ Thống (Workload Dispatch)]");
+    // 5. Dispatch Workloads (Various tasks)
+    println!("\n[3. Workload Dispatch]");
 
     submit_helper(
-        "Tải ảnh đại diện",
+        "Download avatar",
         command::cmd_submit_task(
             &engine,
             &tx,
             "task-01",
-            "Tải ảnh đại diện người dùng",
+            "Download user avatar",
             domain::TaskType::IoBound {
                 url: "https://cdn.nexus.io/avatar.png".to_string(),
                 simulated_delay_ms: 120,
@@ -64,12 +64,12 @@ pub async fn run() {
     );
 
     submit_helper(
-        "Tải video hướng dẫn",
+        "Download tutorial video",
         command::cmd_submit_task(
             &engine,
             &tx,
             "task-02",
-            "Tải video hướng dẫn sử dụng",
+            "Download user tutorial video",
             domain::TaskType::IoBound {
                 url: "https://cdn.nexus.io/intro.mp4".to_string(),
                 simulated_delay_ms: 500,
@@ -79,12 +79,12 @@ pub async fn run() {
     );
 
     submit_helper(
-        "Gọi Webhook thanh toán",
+        "Call payment webhook",
         command::cmd_submit_task(
             &engine,
             &tx,
             "task-03",
-            "Gọi Webhook xác thực giao dịch",
+            "Call transaction verification webhook",
             domain::TaskType::IoBound {
                 url: "https://api.payment.com/v1/verify".to_string(),
                 simulated_delay_ms: 200,
@@ -94,12 +94,12 @@ pub async fn run() {
     );
 
     submit_helper(
-        "Mã hóa dữ liệu nhỏ (CPU)",
+        "Encrypt small data (CPU)",
         command::cmd_submit_task(
             &engine,
             &tx,
             "task-04",
-            "Mã hóa dữ liệu người dùng (nhẹ)",
+            "Encrypt user data (light)",
             domain::TaskType::CpuBound {
                 payload_size: 5_000,
                 complexity: 10,
@@ -109,12 +109,12 @@ pub async fn run() {
     );
 
     submit_helper(
-        "Băm dữ liệu lớn (CPU Nặng)",
+        "Hash large data (Heavy CPU)",
         command::cmd_submit_task(
             &engine,
             &tx,
             "task-05",
-            "Băm dữ liệu lớn với spawn_blocking",
+            "Hash large data with spawn_blocking",
             domain::TaskType::CpuBound {
                 payload_size: 100_000,
                 complexity: 250,
@@ -123,9 +123,9 @@ pub async fn run() {
         .await,
     );
 
-    // Test validation thất bại: Tên rỗng
+    // Test validation failure: empty name
     submit_helper(
-        "Task lỗi tên rỗng",
+        "Empty name error task",
         command::cmd_submit_task(
             &engine,
             &tx,
@@ -139,27 +139,27 @@ pub async fn run() {
         .await,
     );
 
-    // 6. Test hủy task: Hủy task-02 (video nặng 500ms)
-    println!("\n[4. Thử Nghiệm Hủy Task (Cancellation)]");
+    // 6. Test task cancellation: Cancel task-02 (heavy 500ms video)
+    println!("\n[4. Testing Task Cancellation]");
     tokio::time::sleep(tokio::time::Duration::from_millis(50)).await;
     match command::cmd_cancel_task(&engine, "task-02").await {
-        Ok(_) => println!("Đã gửi lệnh hủy thành công task: 'task-02'"),
-        Err(err) => println!("Lỗi hủy task: {err:#}"),
+        Ok(_) => println!("Successfully sent cancel command for task: 'task-02'"),
+        Err(err) => println!("Error cancelling task: {err:#}"),
     }
 
-    // 7. Chờ và thực hiện Graceful Shutdown
-    println!("\n[5. Bắt Đầu Tiến Trình Graceful Shutdown]");
+    // 7. Wait and perform Graceful Shutdown
+    println!("\n[5. Starting Graceful Shutdown]");
     match command::cmd_shutdown_and_persist(&engine, STORAGE_FILE).await {
-        Ok(_) => println!("Đã hoàn tất tắt hệ thống và đồng bộ trạng thái xuống đĩa."),
-        Err(err) => println!("Lỗi trong quá trình shutdown: {err:#}"),
+        Ok(_) => println!("System shutdown and state persistence to disk completed."),
+        Err(err) => println!("Error during shutdown: {err:#}"),
     }
 
-    // Tắt monitor
+    // Stop monitor
     monitor_handle.abort();
 
-    // 8. Tổng kết trạng thái cuối cùng
+    // 8. Final state summary
     println!("\n========================================================================");
-    println!("TỔNG KẾT HỆ THỐNG SAU KHI TẮT:");
+    println!("FINAL SYSTEM SUMMARY AFTER SHUTDOWN:");
     let final_stats = command::cmd_get_stats(&engine).await;
     println!("{final_stats}");
     println!("========================================================================");
@@ -167,7 +167,7 @@ pub async fn run() {
 
 fn submit_helper(action_name: &str, result: Result<String>) {
     match result {
-        Ok(id) => println!("  [OK] Đã tiếp nhận '{action_name}' -> Task ID: {id}"),
-        Err(err) => println!("  [FAILED] Từ chối '{action_name}' -> Lý do: {err:#}"),
+        Ok(id) => println!("  [OK] Accepted '{action_name}' -> Task ID: {id}"),
+        Err(err) => println!("  [FAILED] Rejected '{action_name}' -> Reason: {err:#}"),
     }
 }

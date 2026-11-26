@@ -5,10 +5,10 @@ pub fn run() {
     text_analyzer();
 }
 
-// Ban đầu, khi viết Vec, tôi tạo Enum dùng cho tiện
-// Đến khi đọc đề HashMap, thấy phải dùng Category làm key, tôi: "Ủa, enum có làm key được không ta?"
-// Tra cứu thử thì thấy là được, nhưng phải impl các Trait này
-// Và compiler cũng yêu cầu impl Clone và Copy để hàm insert/entry trong HashMap không move mất enum
+// Initially, when writing Vec, I created an Enum for convenience.
+// When reading the HashMap prompt and seeing Category had to be the key, I wondered: "Wait, can an enum be used as a key?"
+// After looking it up, yes it can, but it must implement these Traits.
+// The compiler also requires Clone and Copy so insert/entry in HashMap doesn't move the enum away.
 #[derive(Debug, Hash, PartialEq, Eq, Clone, Copy)]
 enum Category {
     FoodAndDrink,
@@ -26,9 +26,9 @@ struct Expense {
 impl Category {
     fn describe(&self) -> &str {
         match self {
-            Self::FoodAndDrink => "ăn bậy ăn bạ",
-            Self::Education => "học này học nọ",
-            Self::Transportation => "đi đây đi đó",
+            Self::FoodAndDrink => "food and snacks",
+            Self::Education => "learning stuff",
+            Self::Transportation => "getting around",
         }
     }
 }
@@ -36,7 +36,7 @@ impl Category {
 impl Expense {
     fn describe(&self) -> String {
         format!(
-            "À thực ra khoản {} này anh chi cho {}, cỡ {}đ",
+            "Actually, this {} item was spent on {}, around {} VND",
             self.title,
             self.category.describe(),
             self.amount
@@ -46,84 +46,84 @@ impl Expense {
 
 fn expense_management() {
     let e1: Expense = Expense {
-        title: String::from("Tiền ăn gia đình"),
+        title: String::from("Family meals"),
         category: Category::FoodAndDrink,
         amount: 500_000,
     };
     let e2: Expense = Expense {
-        title: String::from("Tiền học gãi lưng"),
+        title: String::from("Back-scratching course"),
         category: Category::Education,
         amount: 2_000_000,
     };
     let e3: Expense = Expense {
-        title: String::from("Tiền đổ xăng xe đạp"),
+        title: String::from("Bicycle gas money"),
         category: Category::Transportation,
         amount: 10_000_000,
     };
     let e4: Expense = Expense {
-        title: String::from("Tiền pate cho mèo hàng xóm"),
+        title: String::from("Pate for the neighbor's cat"),
         category: Category::FoodAndDrink,
         amount: 20_000_000,
     };
     let e5: Expense = Expense {
-        title: String::from("Tiền hội người trẻ neo đơn nhiều nơi nương tựa"),
+        title: String::from("Lonely Youth Support Association fee"),
         category: Category::Education,
         amount: 2_000,
     };
 
     let mut expenses: Vec<Expense> = vec![e1, e2, e3, e4];
 
-    // Vợ hỏi mèo hàng xóm là cái hay đực, xem thử chi bao nhiêu tiền
+    // Wife asks if the neighbor's cat is male or female, checking how much was spent
     match expenses.get(3) {
         Some(expense) => println!("{}", expense.describe()),
-        None => println!("Chịu, làm gì có, em phải tin anh"),
+        None => println!("No idea, it wasn't me, you have to trust me"),
     }
 
-    // Chắc ảnh chi khoản nào nữa chứ chẳng lẽ chi có 4 khoản
+    // Surely he spent on something else, no way there are only 4 expenses
     match expenses.get(99) {
         Some(expense) => println!("{}", expense.describe()),
-        None => println!("Chịu, làm gì có, em phải tin anh"),
+        None => println!("No idea, it wasn't me, you have to trust me"),
     }
 
     fn safe_remove(expenses: &mut Vec<Expense>, index: usize) -> Option<Expense> {
-        // Ban đầu tôi viết là if let Some(_) = expenses.get(index) nhưng clippy bảo sửa thành:
+        // Initially I wrote `if let Some(_) = expenses.get(index)` but clippy suggested changing it to:
         if expenses.get(index).is_some() {
             return Some(expenses.remove(index));
         }
         None
     }
 
-    // Thôi xoá bớt kẻo vợ lại hỏi
+    // Better delete one before the wife starts asking questions
     match safe_remove(&mut expenses, 1) {
         Some(ex) => println!(
-            "Tuyệt, xoá được rồi, cái khoản {} gì mà tận {}đ, xoá kẻo vợ nghi",
+            "Awesome, deleted it! Why was {} {} VND anyway, better delete before wife gets suspicious",
             ex.title, ex.amount
         ),
-        None => println!("Ủa?"),
+        None => println!("Huh?"),
     }
 
-    // Hình như mình chi hơi nhiều, tém tém lại
+    // Looks like I'm spending a bit too much, better tone it down
     for ex in &mut expenses {
         ex.amount = ex.amount.saturating_sub(500_000);
     }
 
-    // Để xem lại thử
+    // Let's check again
     for ex in &expenses {
         println!("{}", ex.describe());
     }
 
-    // Khoản đầu tiên là gì ấy ta
+    // What was the first expense again?
     let ex1 = &expenses[0];
     println!("{}", ex1.describe());
 
     expenses.push(e5);
 
-    // Nếu đặt push lên khi ex1 còn mượn => Lỗi
+    // Putting push before ex1's last use causes an error:
     // cannot borrow `expenses` as mutable because it is also borrowed as immutable
     // lesson_4_collections.rs(107, 16): immutable borrow occurs here
     // lesson_4_collections.rs(111, 20): immutable borrow later used here
-    // mutable borrow occurs hererustcClick for full compiler diagnostic
-    // Fix => Đưa lệnh print dùng ex1 lên trên push
+    // mutable borrow occurs here
+    // Fix => Move the print statement using ex1 above push
 
     // HASH MAP
     // fn total_amount_by_category(expenses: &Vec<Expense>) -> HashMap<Category, u32> {
@@ -131,9 +131,9 @@ fn expense_management() {
         let mut totals: HashMap<Category, u32> = HashMap::new();
 
         for ex in expenses {
-            // Và tôi cũng học thêm được cách dùng .and_modify() thay vì dùng let để lấy ra như bạn chỉ
+            // Also learned how to use .and_modify() instead of binding with let as you showed
             // totals.entry(ex.category).and_modify(|total| *total += ex.amount).or_insert(0);
-            // Nhưng cách trên sẽ tính thiếu lần đầu (1 sesson khác của bạn đã nhắc nhở)
+            // But the line above misses the first entry's amount (reminded in another session)
             totals
                 .entry(ex.category)
                 .and_modify(|total| *total += ex.amount)
@@ -142,26 +142,26 @@ fn expense_management() {
         totals
     }
 
-    // lấy totals ra dùng chung
+    // Extract totals for shared use
     let totals = total_amount_by_category(&expenses);
 
-    // Ồ, thì ra 1 phần tử là 1 Tuple
+    // Oh, each element is a Tuple
     for (cate, total) in &totals {
-        println!("Khoảng {}, tổng cộng: {}đ", cate.describe(), total);
+        println!("Category {}, total: {} VND", cate.describe(), total);
     }
 
     //
-    println!("\nDòng này để đánh dấu, lúc mở terminal lên đỡ lú :)))");
+    println!("\nMarker line so it's easier to read when opening the terminal :)))");
     let f_and_d = totals.get(&Category::FoodAndDrink).copied().unwrap_or(0);
     println!(
-        "Đã chi cho {} {}đ",
+        "Spent on {}: {} VND",
         Category::FoodAndDrink.describe(),
         f_and_d
     );
 }
 
 fn text_analyzer() {
-    let text = "rust rất hay nhưng rust cũng rất khó";
+    let text = "rust is great but rust is also hard";
 
     let mut counter: HashMap<&str, u32> = HashMap::new();
 
@@ -172,7 +172,7 @@ fn text_analyzer() {
             .or_insert(1);
     }
 
-    println!("\n{:<10} Số lần xuất hiện", "Từ");
+    println!("\n{:<10} Occurrences", "Word");
     for (text, count) in counter {
         println!("{:<10} {}", text, count);
     }

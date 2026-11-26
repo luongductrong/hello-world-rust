@@ -8,91 +8,91 @@ pub fn run() {
     let args: Vec<String> = env::args().collect();
 
     let Ok(mut task_manager) = TaskManager::load(DEFAULT_FILE_NAME) else {
-        println!("Không thể tải dữ liệu");
+        println!("Failed to load data");
         return;
     };
 
-    // Vừa học được: map không chỉ dành cho Vec, mà Result, Option cũng có map
+    // Just learned: map isn't only for Vec — Result and Option also have map
     match args.get(1).map(|s| s.as_str()) {
         Some("add") => add_task(&args, &mut task_manager),
         Some("remove") | Some("delete") => delete_task(&args, &mut task_manager),
         Some("done") => done_task(&args, &mut task_manager),
         Some("list") => list_tasks(&task_manager),
-        _ => println!("Lệnh không hợp lệ"),
+        _ => println!("Invalid command"),
     }
 
     let Ok(_) = task_manager.save() else {
-        println!("Không thể lưu dữ liệu");
+        println!("Failed to save data");
         return;
     };
 
-    // Ban đầu tôi khai báo Vec<&str> nhưng lỗi, nhờ cứu viện, rồi sửa thành &[String]
-    // Bạn giải thích lại giúp nhé
+    // Initially I declared Vec<&str> which errored, asked for help, and changed it to &[String].
+    // Could you explain that again?
     fn add_task(args: &[String], manager: &mut TaskManager) {
         let Some(title) = args.get(2) else {
-            println!("Không đủ thông tin để tạo nhiệm vụ mới");
+            println!("Not enough information to create a new task");
             return;
         };
         if title.trim().is_empty() {
-            println!("Không đủ thông tin để tạo nhiệm vụ mới");
+            println!("Not enough information to create a new task");
             return;
         }
         let Ok(_) = manager.add(title.clone()) else {
-            println!("Không thể tạo nhiệm vụ, danh sách đã đầy");
+            println!("Failed to create task, list is full");
             return;
         };
-        println!("Tạo mới thành công. Nhiệm vụ: {title}");
+        println!("Created successfully. Task: {title}");
     }
     fn delete_task(args: &[String], manager: &mut TaskManager) {
         let Some(text_id) = args.get(2) else {
-            println!("Không đủ thông tin để tạo nhiệm vụ mới");
+            println!("Not enough information to delete task");
             return;
         };
         if text_id.trim().is_empty() {
-            println!("Thiếu ID nhiệm vụ");
+            println!("Missing task ID");
             return;
         }
         let id: u32 = match text_id.parse() {
             Ok(id) => id,
             Err(_) => {
-                println!("ID không hợp lệ");
+                println!("Invalid ID");
                 return;
             }
         };
         let Ok(task_id) = manager.delete(id) else {
-            println!("Xoá thất bại: Không tìm thấy nhiệm vụ");
+            println!("Delete failed: Task not found");
             return;
         };
-        println!("Đã xoá thành công: Nhiệm vụ #{task_id}");
+        println!("Deleted successfully: Task #{task_id}");
     }
     fn done_task(args: &[String], manager: &mut TaskManager) {
         let Some(text_id) = args.get(2) else {
-            println!("Không đủ thông tin để tạo nhiệm vụ mới");
+            println!("Not enough information to update task");
             return;
         };
         if text_id.trim().is_empty() {
-            println!("Thiếu ID nhiệm vụ");
+            println!("Missing task ID");
             return;
         }
         let id: u32 = match text_id.parse() {
             Ok(id) => id,
             Err(_) => {
-                println!("ID không hợp lệ");
+                println!("Invalid ID");
                 return;
             }
         };
         let Ok(task) = manager.mark_done(id) else {
-            println!("Cập nhật thất bại: Nhiệm vụ đã hoàn thành trước đó");
+            println!("Update failed: Task was already completed or not found");
             return;
         };
-        println!("Cập nhật thành công:\n {task}");
+        println!("Updated successfully:\n {task}");
     }
     fn list_tasks(manager: &TaskManager) {
         println!("{}", manager.list());
     }
 
-    // Hơi boilerplate nhưng mới học nên cũng tạm chấp nhận được
-    // Chưa tận dụng được hết AppError
+    // A bit boilerplatey, but acceptable as a beginner
+    // Haven't fully utilized AppError yet
 }
 
 enum AppError {
@@ -123,9 +123,9 @@ impl Display for Task {
             self.id,
             self.title,
             if self.done {
-                "Đã hoàn thành"
+                "Completed"
             } else {
-                "Chưa hoàn thành"
+                "Pending"
             }
         )
     }
@@ -168,8 +168,8 @@ impl TaskManager {
                 current_max_id = item.id;
             }
         }
-        // Code hiện tại đi theo hướng không cấp phát lại id cũ, trừ khi items bị xoá sạch
-        // Chưa tối ưu nhưng tạm chấp nhận được
+        // Current code does not reuse old IDs unless items are completely cleared
+        // Not optimal, but acceptable for now
         if current_max_id > u32::MAX - 1 {
             return Err(AppError::ListTooLong);
         }
@@ -187,10 +187,10 @@ impl TaskManager {
 
     fn list(&self) -> String {
         if self.items.is_empty() {
-            return "Chưa có dữ liệu".to_string();
+            return "No tasks found".to_string();
         }
 
-        let header = "Danh sách công việc:\n";
+        let header = "Task list:\n";
         let body = self
             .items
             .iter()
@@ -202,8 +202,8 @@ impl TaskManager {
     }
 
     fn mark_done(&mut self, task_id: u32) -> Result<Task, AppError> {
-        // Không cần let mut để sửa task vì bản thân task đã là ref &mut Task
-        // Code nhiều tôi mới nhận ra cái này
+        // Don't need `let mut` to mutate task because `task` itself is already `&mut Task`
+        // Only realized this after writing more code
         let task = self
             .items
             .iter_mut()

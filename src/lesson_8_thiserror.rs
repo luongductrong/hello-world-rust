@@ -1,11 +1,11 @@
 pub fn run() {
     fn matcher(input: Result<u64, OrderError>) {
         match &input {
-            Ok(total) => println!("\nĐặt hàng thành công, tổng thanh toán là {total}đ"),
+            Ok(total) => println!("\nOrder placed successfully, total payment is {total} VND"),
             Err(err) => println!("\n{err}"),
         }
         if let Err(OrderError::InsufficientFunds { .. }) = input {
-            println!("[Gợi ý UI]: Vui lòng nạp thêm tiền!");
+            println!("[UI Hint]: Please top up your balance!");
         }
     }
 
@@ -25,19 +25,19 @@ pub fn run() {
 
 #[derive(thiserror::Error, Debug)]
 enum OrderError {
-    #[error("Số lượng đặt hàng không hợp lệ: {0} (phải lớn hơn 0)")]
+    #[error("Invalid order quantity: {0} (must be greater than 0)")]
     InvalidQuantity(u32),
 
-    #[error("Sản phẩm '{item_name}' không đủ tồn kho (chỉ còn {available} món)")]
+    #[error("Product '{item_name}' is out of stock (only {available} left)")]
     OutOfStock { item_name: String, available: u32 },
 
-    #[error("Số dư không đủ: có {balance}đ, cần thanh toán {cost}đ")]
+    #[error("Insufficient balance: available {balance} VND, required {cost} VND")]
     InsufficientFunds { balance: u64, cost: u64 },
 
-    #[error("Lỗi đọc cấu hình đơn hàng: {0}")]
+    #[error("Failed to read order config: {0}")]
     ConfigError(#[from] std::io::Error),
 
-    #[error("Lỗi parse đơn giá sản phẩm: {0}")]
+    #[error("Failed to parse unit price: {0}")]
     ParsePriceError(#[from] std::num::ParseIntError),
 }
 
@@ -52,7 +52,7 @@ fn process_order(
 
     if let Some(config_path) = config_path {
         let config = std::fs::read_to_string(config_path)?;
-        println!("Config gọi cho vui chứ không liên quan tới nghiệp vụ hả: {config}");
+        println!("Loaded config: {config}");
     }
 
     if quantity == 0 {
@@ -61,7 +61,7 @@ fn process_order(
 
     if quantity > stock {
         return Err(OrderError::OutOfStock {
-            item_name: "Bro cho đề gì lạ thế, item_name đâu mà dùng?".to_string(),
+            item_name: "Sample Item".to_string(),
             available: stock,
         });
     }

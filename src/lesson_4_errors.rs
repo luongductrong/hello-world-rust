@@ -3,22 +3,22 @@ pub fn run() {
 
     fn test(account: &mut Account, str: &str) {
         match checkout_pipeline(account, str) {
-            Ok(balance) => println!("Thành công, số dư còn lại {balance}đ"),
+            Ok(balance) => println!("Success, remaining balance {balance} VND"),
             Err(PaymentError::ZeroAmount) => {
-                println!("Số tiền tối thiểu lớn hơn 0đ");
+                println!("Minimum amount must be greater than 0 VND");
             }
             Err(PaymentError::InvalidAmountString(message)) => {
-                println!("Lỗi: {message}");
+                println!("Error: {message}");
             }
             Err(PaymentError::InsufficientFunds { balance, required }) => {
-                println!("Không đủ {required}đ, số dư hiện tại là {balance}đ")
+                println!("Insufficient funds for {required} VND, current balance is {balance} VND")
             }
         }
     }
 
     println!("Current username: {}", account.username);
     test(&mut account, "50000");
-    test(&mut account, "hai_muoi_nghin");
+    test(&mut account, "twenty_thousand");
     test(&mut account, "80000");
 }
 
@@ -48,7 +48,7 @@ fn parse_amount(str: &str) -> Result<u64, PaymentError> {
     let amount = str
         .trim()
         .parse::<u64>()
-        .map_err(|_| PaymentError::InvalidAmountString("Số tiền không hợp lệ".to_string()))?;
+        .map_err(|_| PaymentError::InvalidAmountString("Invalid amount".to_string()))?;
 
     if amount == 0 {
         Err(PaymentError::ZeroAmount)
@@ -70,10 +70,10 @@ fn deduct_balance(account: &mut Account, amount: u64) -> Result<u64, PaymentErro
 }
 
 fn checkout_pipeline(account: &mut Account, raw_amount: &str) -> Result<u64, PaymentError> {
-    // phải ? để lấy được giá trị u64
+    // Must use ? to unwrap the u64 value
     let amount = parse_amount(raw_amount)?;
 
-    // deduct_balance không cần phải ? vì nó chủ động return Result
+    // deduct_balance doesn't need ? because it directly returns Result
     deduct_balance(account, amount)
 }
 

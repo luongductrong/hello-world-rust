@@ -2,12 +2,12 @@ use std::fmt::Display;
 
 pub fn run() {
     let e_noti = EmailNotification {
-        to_address: "gay@bi.ex".to_string(),
-        subject: "KHÔNG CÓ GÌ HEHE".to_string(),
-        body: "Hỏi thử rảnh không á mà".to_string(),
+        to_address: "alex@example.com".to_string(),
+        subject: "NOTHING MUCH HEHE".to_string(),
+        body: "Just checking if you're free".to_string(),
     };
 
-    let sms_noti = SmsNotification::from(("0912345678", "Mã OTP là 1234"));
+    let sms_noti = SmsNotification::from(("0912345678", "OTP code is 1234"));
 
     println!("{e_noti}");
     println!("{}", e_noti.send());
@@ -23,7 +23,7 @@ trait Maskable {
 trait Notification {
     fn format_message(&self) -> String;
     fn send(&self) -> String {
-        format!("[ĐÃ GỬI] {}", self.format_message())
+        format!("[SENT] {}", self.format_message())
     }
 }
 
@@ -51,7 +51,7 @@ impl Maskable for String {
 impl Notification for EmailNotification {
     fn format_message(&self) -> String {
         format!(
-            "Email đến {}: [{}] {}",
+            "Email to {}: [{}] {}",
             self.to_address, self.subject, self.body
         )
     }
@@ -59,7 +59,7 @@ impl Notification for EmailNotification {
 
 impl Notification for SmsNotification {
     fn format_message(&self) -> String {
-        format!("SMS đến {}: {}", self.phone_number.mask(), self.message)
+        format!("SMS to {}: {}", self.phone_number.mask(), self.message)
     }
 }
 
@@ -91,22 +91,22 @@ mod tests {
     #[test]
     fn test_send_notification() {
         let e_noti = EmailNotification {
-            to_address: "gay@bi.ex".to_string(),
-            subject: "KHÔNG CÓ GÌ HEHE".to_string(),
-            body: "Hỏi thử rảnh không á mà".to_string(),
+            to_address: "alex@example.com".to_string(),
+            subject: "NOTHING MUCH HEHE".to_string(),
+            body: "Just checking if you're free".to_string(),
         };
 
         assert_eq!(
             e_noti.send(),
-            "[ĐÃ GỬI] Email đến gay@bi.ex: [KHÔNG CÓ GÌ HEHE] Hỏi thử rảnh không á mà"
+            "[SENT] Email to alex@example.com: [NOTHING MUCH HEHE] Just checking if you're free"
         );
     }
 
     #[test]
     fn test_sms_from() {
-        let sms_noti = SmsNotification::from(("0123456789", "Ê chiều nhậu không?"));
+        let sms_noti = SmsNotification::from(("0123456789", "Hey, drinks tonight?"));
 
-        assert_eq!(sms_noti.message, "Ê chiều nhậu không?");
+        assert_eq!(sms_noti.message, "Hey, drinks tonight?");
         assert_eq!(sms_noti.phone_number, "0123456789");
     }
 
