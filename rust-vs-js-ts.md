@@ -1,39 +1,41 @@
-# Rust qua lăng kính JS/TS: Tưởng giống... nhưng "Cua Gắt"
+# Rust Through the Lens of JS/TS: Looks Familiar... Until the "Sharp Turns"
 
-> Tài liệu đối chiếu dành cho người đã có nền **JavaScript / TypeScript** vững và đang chuyển sang học **Rust**.
+> **Language:** English | [Tiếng Việt](./rust-vs-js-ts.vi.md)
+
+> A comparison guide for developers with a solid **JavaScript / TypeScript** background transitioning to **Rust**.
 >
-> Rust vay mượn rất nhiều ý tưởng hiện đại (functional, type inference, pattern matching, closure, async/await...) nên nhìn bề ngoài có nhiều chỗ **quen mắt đến bất ngờ**. Nhưng dưới lớp vỏ đó, Rust lại vận hành theo luật chơi **không Garbage Collector (GC) & an toàn bộ nhớ lúc biên dịch**.
+> Rust borrows many modern ideas (functional style, type inference, pattern matching, closures, async/await...), so on the surface a lot of things look **surprisingly familiar**. Under the hood, however, Rust plays by **no Garbage Collector (GC) & compile-time memory safety** rules.
 >
-> Mỗi mục dưới đây đi đúng theo công thức: **Giống JS/TS ở chỗ nào → "But..." trong Rust phải thế này, thế nọ.**
+> Each section below follows the exact formula: **How it looks like JS/TS → "But..." in Rust you have to do it this way.**
 >
-> *(Xem thêm phần chi tiết về kiểu số, tràn số và ép kiểu trong [data-types.md](./data-types.md), và ghi chú lộ trình thực hành trong [note.md](./note.md)).*
+> *(See also the detailed breakdown of numeric types, overflow, and casting in [data-types.md](./data-types.md), and the hands-on roadmap notes in [note.md](./note.md)).*
 
 ---
 
-## Mục lục
+## Table of Contents
 
-1. [Truyền hàm làm tham số: Callback và Closure](#1-truyền-hàm-làm-tham-số-callback-và-closure)
-2. [Chuỗi xử lý mảng: `.map()`, `.filter()`, `.find()`](#2-chuỗi-xử-lý-mảng-map-filter-find)
-3. [Biến bất biến: `let` (Rust) vs `const` (JS)](#3-biến-bất-biến-let-trong-rust-và-const-trong-js)
-4. [Destructuring, Shorthand & Struct Update (`..` vs `...`)](#4-destructuring-shorthand-và-struct-update)
-5. [Discriminated Union (TS) vs `enum` & `match`](#5-discriminated-union-và-enum-với-match)
-6. [`null`/`undefined`, `?.`, `??` vs `Option<T>`](#6-giá-trị-vắng-mặt-null-undefined-và-option)
-7. [`interface` & `class` (TS) vs `trait` & `struct/impl`](#7-hợp-đồng-hành-vi-interface-class-và-trait-struct)
-8. [`try / catch` & `throw` vs `Result<T, E>` & toán tử `?`](#8-xử-lý-lỗi-try-catch-và-result)
-9. [Toán tử 3 ngôi (`? :`), dấu `?` & Tư duy Expression](#9-toán-tử-3-ngôi-dấu-hỏi-và-tư-duy-expression)
-10. [Chuỗi ký tự: `string` (JS) vs `String` & `&str` (Rust)](#10-chuỗi-ký-tự-string-và-string-str)
-11. [Module & Quản lý gói: `import`/`npm` vs `mod`/`use`/`Cargo`](#11-module-và-quản-lý-gói-npm-và-cargo)
-12. [Lập trình bất đồng bộ: `async`/`await` & Đa luồng](#12-lập-trình-bất-đồng-bộ-async-await-và-đa-luồng)
-13. [Cheat Sheet tra nhanh: JS/TS sang Rust](#13-cheat-sheet-tra-nhanh-js-và-rust)
+1. [Passing Functions as Arguments: Callbacks and Closures](#1-passing-functions-as-arguments-callbacks-and-closures)
+2. [Array Processing Chains: map, filter, find](#2-array-processing-chains-map-filter-find)
+3. [Immutable Variables: let in Rust vs const in JS](#3-immutable-variables-let-in-rust-vs-const-in-js)
+4. [Destructuring, Shorthand, and Struct Update](#4-destructuring-shorthand-and-struct-update)
+5. [Discriminated Unions and enum with match](#5-discriminated-unions-and-enum-with-match)
+6. [Absent Values: null, undefined, and Option](#6-absent-values-null-undefined-and-option)
+7. [Behavioral Contracts: interface, class vs trait, struct](#7-behavioral-contracts-interface-class-vs-trait-struct)
+8. [Error Handling: try catch and Result](#8-error-handling-try-catch-and-result)
+9. [Ternary Operator, Question Mark, and Expression-Oriented Thinking](#9-ternary-operator-question-mark-and-expression-oriented-thinking)
+10. [Strings: string vs String, str](#10-strings-string-vs-string-str)
+11. [Modules and Package Management: npm and Cargo](#11-modules-and-package-management-npm-and-cargo)
+12. [Asynchronous Programming: async await and Multithreading](#12-asynchronous-programming-async-await-and-multithreading)
+13. [Quick Cheat Sheet: JS/TS to Rust](#13-quick-cheat-sheet-jsts-to-rust)
 
 ---
 
-## 1. Truyền hàm làm tham số: Callback và Closure
+## 1. Passing Functions as Arguments: Callbacks and Closures
 
-### Giống JS/TS
-Rust hỗ trợ **First-class functions** và **Closures** (hàm ẩn danh, tương đương arrow function `=>` trong JS):
-- Cú pháp gọn nhẹ, tự suy luận kiểu, và **capture (bắt)** được biến từ scope bên ngoài vào dùng.
-- Có thể truyền trực tiếp tên một hàm có sẵn (`fn`) hoặc viết inline closure vào làm callback cho hàm khác:
+### Like JS/TS
+Rust supports **First-class functions** and **Closures** (anonymous functions, equivalent to `=>` arrow functions in JS):
+- Concise syntax, automatic type inference, and ability to **capture** variables from the outer scope.
+- You can pass an existing function name (`fn`) directly or write an inline closure as a callback:
 
 ```ts
 // TypeScript
@@ -50,86 +52,86 @@ fn double(x: i32) -> i32 {
 }
 
 let nums = [1, 2, 3];
-let found = nums.iter().find(|&&x| x > 1); // Dùng |x| thay cho (x) =>
+let found = nums.iter().find(|&&x| x > 1); // Use |x| instead of (x) =>
 let doubled: Vec<i32> = nums.iter().copied().map(double).collect();
 ```
 
 ---
 
-### BUT... 
+### BUT...
 
-Trong JS/TS, mọi hàm chỉ có một khái niệm kiểu chung chung kiểu `(x: number) => number`. Trong Rust thì **KHÔNG** — vì không có GC giữ hộ biến ngoài, compiler phải biết chính xác callback **chạm vào biến ngoài theo cách nào**.
+In JS/TS, every function has a single uniform type concept like `(x: number) => number`. In Rust, **NO** — because there is no GC keeping outer variables alive, the compiler must know exactly **how the callback touches outer variables**.
 
-#### Điểm khác 1: Không có kiểu chung cho mọi closure — phải chọn `fn(...)` hoặc 1 trong 3 trait `Fn` / `FnMut` / `FnOnce`
+#### Difference 1: No single universal closure type — choose `fn(...)` or one of 3 traits: `Fn` / `FnMut` / `FnOnce`
 
-Mỗi closure bạn viết trong Rust thực chất được compiler tạo thành một **kiểu dữ liệu ẩn danh (anonymous struct) riêng biệt** chứa các biến nó đã capture. Vì thế, khi viết hàm nhận callback làm tham số, bạn không thể ghi `cb: |i32| -> i32`, mà phải chọn một trong 2 lối sau:
+Every closure you write in Rust actually compiles into a **unique anonymous struct** holding the variables it captured. Therefore, when writing a function that accepts a callback, you cannot write `cb: |i32| -> i32`; you must choose one of two approaches:
 
-1. **Function Pointer (`fn(i32) -> i32` — chữ `fn` viết thường):**
-   - Dùng được cho hàm thường (`fn double(x: i32) -> i32`) và **closure KHÔNG capture bất kỳ biến nào ở ngoài**.
-   - **Cấm tuyệt đối** closure có dính tới biến ngoài:
+1. **Function Pointer (`fn(i32) -> i32` — lowercase `fn`):**
+   - Works for regular functions (`fn double(x: i32) -> i32`) and **closures that capture ZERO outer variables**.
+   - **Strictly forbids** closures that touch any outer variable:
      ```rust
      fn apply(x: i32, f: fn(i32) -> i32) -> i32 {
          f(x)
      }
 
      let k = 10;
-     apply(5, |x| x + 1); // OK: không capture biến ngoài
-     // apply(5, |x| x + k); // LỖI COMPILE! Có capture `k`, không ép sang `fn` được
+     apply(5, |x| x + 1); // OK: captures no outer variables
+     // apply(5, |x| x + k); // COMPILE ERROR! Captures `k`, cannot coerce to `fn`
      ```
 
-2. **3 Trait của Closure (`Fn`, `FnMut`, `FnOnce`) — dùng qua `impl ...` hoặc Generic `<F: ...>`:**
-   Đây mới là thứ nhận được mọi loại callback (cả hàm thường lẫn closure có capture biến ngoài), chia thành **3 cấp độ quyền lực**:
+2. **The 3 Closure Traits (`Fn`, `FnMut`, `FnOnce`) — used via `impl ...` or Generic `<F: ...>`:**
+   This is what accepts every kind of callback (both regular functions and closures that capture outer variables), split into **3 levels of capability**:
 
-   | Trait | Callback làm gì với biến ngoài? | Gọi được mấy lần? | Ví dụ dùng |
+   | Trait | What does the callback do to outer variables? | How many times can it be called? | Example Use Cases |
    | :--- | :--- | :--- | :--- |
-   | **`Fn`** | Chỉ **đọc (`&`)** hoặc không capture gì | Vô số lần (kể cả chia sẻ song song) | Validate, transform thuần túy |
-   | **`FnMut`** | **Sửa (`&mut`)** biến bên ngoài | Nhiều lần tuần tự (biến chứa cb phải `mut`) | `.map()`, `.filter()`, `.for_each()` (đếm biến `count += 1`) |
-   | **`FnOnce`** | Có thể **Move (nuốt mất)** biến ngoài vào trong và tiêu thụ nó | **Tối đa 1 lần** | `.unwrap_or_else(|| ...)` (cùng lắm chạy 1 lần) |
+   | **`Fn`** | Only **reads (`&`)** or captures nothing | Unlimited times (even concurrently) | Validation, pure transformations |
+   | **`FnMut`** | **Mutates (`&mut`)** outer variables | Multiple times sequentially (var holding cb must be `mut`) | `.map()`, `.filter()`, `.for_each()` (updating `count += 1`) |
+   | **`FnOnce`** | Can **Move (consume)** outer variables inward and drop them | **At most once** | `.unwrap_or_else(|| ...)` (runs at most 1 time) |
 
    ```rust
-   // 1. Chỉ gọi 1 lần -> ưu tiên FnOnce (rộng rãi nhất cho người gọi)
+   // 1. Called only once -> prefer FnOnce (most permissive for callers)
    fn run_once(cb: impl FnOnce()) {
        cb();
    }
 
-   // 2. Gọi nhiều lần và cho phép callback thay đổi biến bên ngoài -> FnMut
+   // 2. Called multiple times and allows callback to mutate outer state -> FnMut
    fn run_three_times(mut cb: impl FnMut(i32)) {
        for i in 1..=3 {
            cb(i);
        }
    }
 
-   // 3. Callback chỉ đọc (không được sửa biến ngoài) -> Fn
+   // 3. Read-only callback (cannot mutate outer state) -> Fn
    fn transform_all(nums: &[i32], cb: impl Fn(i32) -> i32) -> Vec<i32> {
        nums.iter().map(|&x| cb(x)).collect()
    }
    ```
 
-   **Quy tắc kế thừa giữa 3 trait:** `Fn` ⊂ `FnMut` ⊂ `FnOnce`.
-   - Closure kiểu `Fn` dùng được ở mọi chỗ đòi `Fn`, `FnMut`, hay `FnOnce`.
-   - Chỗ đòi `Fn` sẽ **từ chối** closure có `count += 1` (vì nó cần `FnMut`) hoặc `drop(name)` (vì nó cần `FnOnce`).
+   **Subtrait hierarchy:** `Fn` ⊂ `FnMut` ⊂ `FnOnce`.
+   - An `Fn` closure works anywhere `Fn`, `FnMut`, or `FnOnce` is required.
+   - A parameter requiring `Fn` will **reject** closures that do `count += 1` (needs `FnMut`) or `drop(name)` (needs `FnOnce`).
 
-#### Điểm khác 2: Capture theo Ownership/Borrowing — dùng `move` khi trả closure ra ngoài
+#### Difference 2: Capturing by Ownership/Borrowing — use `move` when returning a closure
 
-Trong JS, hàm trả về một hàm (factory / currying) cực kỳ tự nhiên vì GC giữ biến `base` sống mãi:
+In JS, returning a function from a function (factories / currying) is effortless because the GC keeps `base` alive forever:
 ```js
 const makeAdder = (base) => (x) => base + x;
 ```
 
-Trong Rust, compiler mặc định chỉ cho closure **mượn (`&`)** biến `base`. Nếu bạn trả closure ra khỏi hàm `make_adder`, biến `base` sẽ bị hủy (`drop`) ngay khi `make_adder` kết thúc → tham chiếu bị treo! Vì vậy bạn bắt buộc phải:
-1. Gắn **`move`** trước closure để chuyển hẳn quyền sở hữu (hoặc copy giá trị) vào trong closure.
-2. Ghi kiểu trả về là **`impl Fn(...) -> ...`** (hoặc `Box<dyn Fn(...)>` nếu trả về nhiều loại closure khác nhau ở các nhánh `if/else`).
+In Rust, by default the compiler only lets the closure **borrow (`&`)** `base`. If you return the closure from `make_adder`, `base` gets dropped as soon as `make_adder` exits → dangling reference! So you must:
+1. Prefix the closure with **`move`** to transfer ownership (or copy the value) directly into the closure.
+2. Write the return type as **`impl Fn(...) -> ...`** (or `Box<dyn Fn(...)>` if returning different closure types across `if/else` branches).
 
 ```rust
 fn make_adder(base: i32) -> impl Fn(i32) -> i32 {
-    move |x| base + x // `move` nhét `base` vào trong closure để sống tiếp sau khi hàm return
+    move |x| base + x // `move` packs `base` inside the closure so it outlives the function
 }
 ```
 
-#### Điểm khác 3: Không thể bỏ nhiều closure khác nhau vào cùng 1 `Vec` như JS
+#### Difference 3: You cannot put different closures into the same `Vec` like in JS
 
-- **JS:** `const handlers = [() => log("A"), () => count++];` — quá đơn giản.
-- **Rust:** Vì mỗi closure có một kiểu ẩn danh riêng khác kích thước nhau, `Vec` không thể chứa trực tiếp 2 kiểu khác nhau. Muốn lưu mảng callback (như event listener), bạn phải bọc qua **Trait Object** trên Heap:
+- **JS:** `const handlers = [() => log("A"), () => count++];` — dead simple.
+- **Rust:** Because each closure has its own unique anonymous type with a different size, a `Vec` cannot directly hold two different types. To store an array of callbacks (like event listeners), wrap them in a **Trait Object** on the Heap:
   ```rust
   let handlers: Vec<Box<dyn Fn()>> = vec![
       Box::new(|| println!("Handler 1")),
@@ -137,119 +139,119 @@ fn make_adder(base: i32) -> impl Fn(i32) -> i32 {
   ];
   ```
 
-#### Điểm khác 4: Closure tự suy luận kiểu, nhưng bị "khóa cứng" ngay lần gọi đầu
+#### Difference 4: Closures infer types, but get "locked in" on the very first call
 
 ```ts
-// TS: hàm generic đa hình
+// TS: polymorphic generic function
 const identity = <T>(x: T): T => x;
 identity(1);
 identity("hello"); // OK
 ```
 
 ```rust
-// Rust: nhìn thì giống nhưng KHÔNG phải generic
+// Rust: looks similar, but is NOT generic
 let identity = |x| x;
 let a = identity(1);
-// let b = identity("hello"); // LỖI COMPILE! Kiểu của `x` đã bị chốt chết là số nguyên từ dòng trên
+// let b = identity("hello"); // COMPILE ERROR! The type of `x` was locked to an integer on the line above
 ```
 
 ---
 
-## 2. Chuỗi xử lý mảng: map, filter, find
+## 2. Array Processing Chains: map, filter, find
 
-### Giống JS/TS
-Rust có đầy đủ bộ method phong cách functional trên Iterator: `.map()`, `.filter()`, `.find()`, `.any()`, `.all()`, `.fold()` (giống `.reduce()`), `.enumerate()` (lấy kèm index như `(item, i)`).
+### Like JS/TS
+Rust has the full functional toolkit on Iterators: `.map()`, `.filter()`, `.find()`, `.any()`, `.all()`, `.fold()` (like `.reduce()`), `.enumerate()` (yields `(i, item)`).
 
 ### BUT...
 
-1. **JS chạy ngay (Eager) & tốn mảng trung gian vs Rust "lười" (Lazy) & 0 cấp phát trung gian:**
-   - **JS:** `arr.filter(...).map(...)` chạy vòng lặp ngay ở `.filter()` tạo ra **1 mảng mới trên Heap**, rồi chạy tiếp `.map()` tạo thêm **1 mảng mới nữa**.
-   - **Rust:** `vec.iter().filter(...).map(...)` **chưa chạy gì cả**! Nó chỉ lắp ráp đường ống xử lý (*lazy iterator*). Chỉ khi bạn gọi điểm cuối (*consumer*) như `.collect::<Vec<_>>()`, `.sum()`, `.count()`, hoặc lặp bằng `for`, Rust mới chạy **duy nhất 1 vòng lặp** cho toàn bộ chuỗi (*zero-cost abstraction*).
+1. **JS runs eagerly & allocates intermediate arrays vs. Rust is Lazy & zero intermediate allocations:**
+   - **JS:** `arr.filter(...).map(...)` runs the loop immediately in `.filter()` to create **1 new Heap array**, then runs `.map()` to create **another new array**.
+   - **Rust:** `vec.iter().filter(...).map(...)` **does nothing yet**! It merely assembles a processing pipeline (*lazy iterator*). Only when you invoke a *consumer* like `.collect::<Vec<_>>()`, `.sum()`, `.count()`, or loop with `for` does Rust execute a **single fused loop** for the entire chain (*zero-cost abstraction*).
 
-2. **Phải chọn rõ 1 trong 3 cách mở iterator:**
-   - JS chỉ có một kiểu duyệt qua tham chiếu phần tử.
-   - Rust ép chọn rõ mục đích ngay từ đầu:
-     - `.iter()` → duyệt từng `&T` (chỉ đọc, giữ nguyên mảng/Vec gốc).
-     - `.iter_mut()` → duyệt từng `&mut T` (sửa trực tiếp từng phần tử).
-     - `.into_iter()` → **Move** từng `T` ra ngoài (tiêu thụ sạch, dùng xong `Vec` gốc biến mất).
+2. **You must explicitly choose 1 of 3 ways to open an iterator:**
+   - JS only has one way to iterate over element references.
+   - Rust forces you to state your intent upfront:
+     - `.iter()` → yields `&T` (read-only, keeps original array/`Vec` intact).
+     - `.iter_mut()` → yields `&mut T` (mutates elements in place).
+     - `.into_iter()` → **Moves** each `T` out (consumes the `Vec`, making the original unavailable afterward).
 
-3. **Cú pháp `&&x` gây lú ở `.filter()`:**
-   Vì `nums.iter()` đã nhả ra `&i32`, mà `.filter()` lại cho callback mượn thêm một lớp `&Item` nữa nên tham số của `.filter()` thành `&&i32`!
-   - Cách xử lý gọn cho kiểu `Copy` (số, `bool`, `char`): dùng `.copied()` trước, hoặc destructure `&` ngay trong tham số:
+3. **The confusing `&&x` syntax in `.filter()`:**
+   Because `nums.iter()` yields `&i32`, and `.filter()` lends the callback an extra layer of `&Item`, the parameter of `.filter()` becomes `&&i32`!
+   - Clean fixes for `Copy` types (numbers, `bool`, `char`): call `.copied()` first, or destructure `&` right in the parameter:
      ```rust
      let nums = [1, 2, 3, 4];
-     // Cách 1: dùng .copied() cho dễ thở như JS
+     // Approach 1: use .copied() to keep it comfortable like JS
      let evens: Vec<i32> = nums.iter().copied().filter(|x| x % 2 == 0).map(|x| x * 2).collect();
 
-     // Cách 2: bóc & trực tiếp
+     // Approach 2: peel off & directly
      let evens2: Vec<i32> = nums.iter().filter(|&&x| x % 2 == 0).map(|&x| x * 2).collect();
      ```
 
 ---
 
-## 3. Biến bất biến: let trong Rust và const trong JS
+## 3. Immutable Variables: let in Rust vs const in JS
 
-### Giống JS/TS
-Cả hai đều có block scope `{ ... }` và khuyến khích mặc định dùng biến không gán lại được (`const` ở JS ↔ `let` ở Rust).
+### Like JS/TS
+Both have block scope `{ ... }` and encourage non-reassignable bindings by default (`const` in JS ↔ `let` in Rust).
 
 ### BUT...
 
-1. **Bất biến nông (JS `const`) vs Bất biến sâu (Rust `let`):**
-   - **JS:** `const` chỉ khóa cái **tên biến** không trỏ sang object khác, còn ruột bên trong sửa tẹt ga:
+1. **Shallow immutability (JS `const`) vs. Deep immutability (Rust `let`):**
+   - **JS:** `const` only locks the **variable binding** from pointing to a different object; the internals can still be mutated freely:
      ```js
      const user = { name: "An" };
-     user.name = "Bình"; // Hợp lệ!
+     user.name = "Binh"; // Valid!
      const arr = [1, 2];
-     arr.push(3);        // Hợp lệ!
+     arr.push(3);        // Valid!
      ```
-   - **Rust:** `let user = ...;` khóa **toàn bộ dữ liệu** mà `user` sở hữu. Không thể sửa field, không thể `.push()` vào `Vec` nếu biến đó không có `mut` (`let mut`).
+   - **Rust:** `let user = ...;` locks **all the data** owned by `user`. You cannot mutate fields or `.push()` onto a `Vec` unless the binding is marked `mut` (`let mut`).
 
-2. **`const` trong Rust KHÔNG phải `const` của JS:**
-   - **JS:** `const data = await fetchUser();` — tính lúc chạy (runtime) bình thường.
-   - **Rust:** `let` mới tương đương `const` dùng hàng ngày của JS. Còn `const` của Rust là **hằng số lúc biên dịch** (*compile-time constant*), bắt buộc viết HOA, bắt buộc ghi rõ kiểu và không được chứa giá trị tính lúc runtime:
+2. **`const` in Rust is NOT JS's `const`:**
+   - **JS:** `const data = await fetchUser();` — computed normally at runtime.
+   - **Rust:** `let` is the equivalent of everyday JS `const`. Meanwhile, Rust's `const` is a **compile-time constant**, conventionally written in UPPERCASE, requiring an explicit type annotation, and forbidden from holding runtime-computed values:
      ```rust
      const MAX_RETRY: u32 = 3;
      ```
 
-3. **Shadowing (Khai báo đè cùng tên):**
-   - **JS/TS:** Khai báo lại `const x` hoặc `let x` trong cùng scope là **SyntaxError**.
-   - **Rust:** `let x = "42"; let x: i32 = x.parse().unwrap();` là **hoàn toàn hợp lệ** và rất được khuyến khích để tái sử dụng tên biến khi biến đổi kiểu dữ liệu (tránh phải đặt `rawInput`, `trimmedInput`, `parsedInput`...).
+3. **Shadowing (Redeclaring with the same name):**
+   - **JS/TS:** Redeclaring `const x` or `let x` in the same scope is a **SyntaxError**.
+   - **Rust:** `let x = "42"; let x: i32 = x.parse().unwrap();` is **100% valid** and strongly idiomatic for reusing a variable name across type transformations (avoiding `rawInput`, `trimmedInput`, `parsedInput`...).
 
 ---
 
-## 4. Destructuring, Shorthand và Struct Update
+## 4. Destructuring, Shorthand, and Struct Update
 
-### Giống JS/TS
-Cú pháp bóc tách và viết tắt struct/object gần như anh em sinh đôi:
+### Like JS/TS
+Struct/object destructuring and shorthand syntax look practically like twins:
 - Field shorthand: `User { id, name }` ↔ `{ id, name }`.
 - Destructuring: `let User { id, name } = user;` ↔ `const { id, name } = user;`.
-- Update phần còn lại: `User { active: false, ..u1 }` ↔ `{ ...u1, active: false }`.
+- Updating remaining fields: `User { active: false, ..u1 }` ↔ `{ ...u1, active: false }`.
 
 ### BUT...
 
-1. **`..u1` có thể làm "xẻ thịt" biến cũ (Partial Move):**
-   - **JS:** `{ ...u1, active: false }` tạo object mới, các thuộc tính dạng object/string được copy tham chiếu nông, `u1` cũ vẫn dùng nguyên vẹn.
-   - **Rust:** Các field không phải `Copy` (như `String`, `Vec`) bên trong `u1` sẽ bị **Move** sang `u2`! Sau dòng đó, `u1` rơi vào trạng thái *partially moved*: field `Copy` như `u1.id` vẫn đọc được, nhưng `u1.name` và cả cục `u1` không dùng được nữa (trừ khi tự `.clone()` tay từng field).
+1. **`..u1` can "carve up" the old variable (Partial Move):**
+   - **JS:** `{ ...u1, active: false }` creates a new object; object/string properties are shallow-copied by reference, leaving `u1` completely usable.
+   - **Rust:** Non-`Copy` fields (like `String`, `Vec`) inside `u1` are **Moved** into `u2`! After that line, `u1` becomes *partially moved*: `Copy` fields like `u1.id` remain readable, while `u1.name` and `u1` as a whole can no longer be used (unless you manually `.clone()` those fields).
    ```rust
    let u1 = User { id: 1, name: String::from("An"), active: true };
    let u2 = User { active: false, ..u1 };
-   // println!("{}", u1.name); // LỖI COMPILE: `u1.name` đã bị Move sang `u2`!
-   println!("{}", u1.id);      // OK vì `u32` là `Copy`
+   // println!("{}", u1.name); // COMPILE ERROR: `u1.name` was Moved into `u2`!
+   println!("{}", u1.id);      // OK because `u32` is `Copy`
    ```
 
-2. **Thứ tự đặt `..` ngược hẳn `...` của JS:**
-   - **JS:** Muốn ghi đè `active`, phải đặt `...u1` **trước**: `{ ...u1, active: false }`. Nếu đặt sau (`{ active: false, ...u1 }`), `u1.active` sẽ đè ngược lại `false`!
-   - **Rust:** `..u1` **bắt buộc luôn đứng cuối cùng**, và chỉ có nghĩa *"điền nốt những field chưa được liệt kê ở trên"*.
+2. **The order of `..` is the exact opposite of JS `...`:**
+   - **JS:** To override `active`, `...u1` must go **first**: `{ ...u1, active: false }`. Putting it last (`{ active: false, ...u1 }`) causes `u1.active` to overwrite `false`!
+   - **Rust:** `..u1` **must always go last**, and simply means *"fill in any fields not explicitly listed above"*.
 
-3. **Tương tự khi Destructuring:**
-   `let User { name, .. } = u1;` sẽ **Move** `name` ra khỏi `u1`. Nếu chỉ muốn đọc mà không làm hỏng `u1`, phải destructure qua tham chiếu: `let User { name, .. } = &u1;` (lúc này `name` có kiểu `&String`). Ngoài ra Rust không có cú pháp `...rest` để gom các field còn lại thành một struct mới.
+3. **Same rule applies to Destructuring:**
+   `let User { name, .. } = u1;` will **Move** `name` out of `u1`. To read without consuming `u1`, destructure through a reference: `let User { name, .. } = &u1;` (making `name` have type `&String`). Also, Rust has no `...rest` syntax to bundle remaining fields into a new struct.
 
 ---
 
-## 5. Discriminated Union và enum với match
+## 5. Discriminated Unions and enum with match
 
-### Giống JS/TS
-Nếu bạn từng thích **Discriminated Union** trong TypeScript thì `enum` của Rust chính là phiên bản nâng cấp tối thượng:
+### Like JS/TS
+If you liked **Discriminated Unions** in TypeScript, Rust's `enum` is the ultimate upgraded version:
 
 ```ts
 // TypeScript
@@ -266,209 +268,209 @@ enum Shape {
 }
 ```
 
-Cả hai đều có kiểm tra vét cạn (*exhaustiveness check*) — quên xử lý một trường hợp là báo lỗi ngay lúc biên dịch.
+Both enforce exhaustiveness checking — forgetting to handle a variant fails at compile time.
 
 ### BUT...
 
-1. **Tag tích hợp sẵn, không phải "giả lập" bằng field chuỗi:**
-   Trong TS bạn phải tự chế field `kind: "circle"` và vẫn có thể lỡ ép kiểu `as any` ở runtime. Trong Rust, `enum` là kiểu tổng (Sum Type) chuẩn của ngôn ngữ, gắn trực tiếp vào bộ nhớ và thậm chí còn viết được `impl Shape { ... }` như `struct`.
+1. **Built-in discriminant tag, not simulated via a string field:**
+   In TS you have to invent a `kind: "circle"` field and someone can still force an `as any` cast at runtime. In Rust, `enum` is a true language-level Sum Type built directly into memory, and you can even write `impl Shape { ... }` just like a `struct`.
 
-2. **`match` ăn đứt `switch`:**
-   - Không có *fall-through* (không cần `break;`).
-   - Vừa rẽ nhánh vừa destructure dữ liệu bên trong ngay tại chỗ, hỗ trợ gộp nhánh (`1 | 2`), khoảng (`1..=5`), điều kiện kèm (`if x > 0`).
-   - Là một **expression** trả về giá trị trực tiếp.
+2. **`match` blows `switch` out of the water:**
+   - No *fall-through* (no `break;` needed).
+   - Branches and destructures inner data in one go, supporting OR-patterns (`1 | 2`), ranges (`1..=5`), and match guards (`if x > 0`).
+   - It is an **expression** that returns a value directly.
 
-3. **Cẩn thận bẫy Move khi `match`:**
-   `match shape { ... }` sẽ **Move** dữ liệu bên trong `shape` ra ngoài! Nếu chỉ muốn xem rồi giữ lại `shape` để dùng tiếp, phải viết `match &shape` (hoặc `match &mut shape` nếu muốn sửa tại chỗ).
+3. **Watch out for Move traps in `match`:**
+   `match shape { ... }` will **Move** inner data out of `shape`! If you just want to inspect it and keep using `shape` afterward, write `match &shape` (or `match &mut shape` to mutate in place).
 
 ---
 
-## 6. Giá trị vắng mặt: null, undefined và Option
+## 6. Absent Values: null, undefined, and Option
 
-### Giống JS/TS
-Cả hai đều có cơ chế xử lý an toàn cho giá trị có thể vắng mặt:
-- TS dùng `T | undefined`, optional chaining `?.`, và nullish coalescing `??`.
-- Rust dùng `Option<T>` (`Some(v)` hoặc `None`), `.map()` / `.and_then()`, và `.unwrap_or()` / `.unwrap_or_else()`.
+### Like JS/TS
+Both provide safe ways to handle potentially absent values:
+- TS uses `T | undefined`, optional chaining `?.`, and nullish coalescing `??`.
+- Rust uses `Option<T>` (`Some(v)` or `None`), `.map()` / `.and_then()`, and `.unwrap_or()` / `.unwrap_or_else()`.
 
 ### BUT...
 
-1. **Không có `null`, không có `undefined`, và KHÔNG có "truthy / falsy":**
-   - **JS:** `if (count)` coi `0`, `""`, `NaN`, `null`, `undefined`, `false` đều là falsy → cực dễ dính bug logic khi `0` hoặc `""` là giá trị hợp lệ!
-   - **Rust:** `if` **chỉ nhận `bool`**. `Option<i32>` và `i32` là **hai kiểu khác hẳn nhau** → compiler ép bạn mở hộp `Some`/`None` trước khi chạm vào dữ liệu bên trong. Không bao giờ có `Cannot read properties of undefined`.
+1. **No `null`, no `undefined`, and NO "truthy / falsy":**
+   - **JS:** `if (count)` treats `0`, `""`, `NaN`, `null`, `undefined`, and `false` all as falsy → super prone to logic bugs when `0` or `""` are valid values!
+   - **Rust:** `if` **only accepts `bool`**. `Option<i32>` and `i32` are **completely distinct types** → the compiler forces you to unwrap `Some`/`None` before touching the inner data. `Cannot read properties of undefined` never exists.
 
-2. **Bẫy hiệu năng ngầm giữa `??` (JS) và `.unwrap_or()` (Rust):**
-   Đây là bẫy dev JS rất hay vấp phải!
-   - **JS:** `const port = envPort ?? getDefaultPort();` → `getDefaultPort()` **chỉ chạy khi `envPort` là nullish** (short-circuit / lazy).
+2. **Hidden performance trap between `??` (JS) and `.unwrap_or()` (Rust):**
+   This is a trap JS devs step into all the time!
+   - **JS:** `const port = envPort ?? getDefaultPort();` → `getDefaultPort()` **only runs if `envPort` is nullish** (short-circuit / lazy).
    - **Rust:**
      ```rust
-     // CẨN THẬN: get_default_port() LUÔN CHẠY TRƯỚC, kể cả khi env_port là Some(3000)!
+     // WATCH OUT: get_default_port() ALWAYS RUNS FIRST, even if env_port is Some(3000)!
      let port = env_port.unwrap_or(get_default_port());
 
-     // ĐÚNG (giống ?? của JS): truyền closure (hoặc tên hàm trực tiếp) để chạy lazy!
+     // CORRECT (like JS ??): pass a closure (or function name) for lazy evaluation!
      let port = env_port.unwrap_or_else(|| get_default_port());
-     let port = env_port.unwrap_or_else(get_default_port); // Gọn hơn nếu không cần truyền tham số
+     let port = env_port.unwrap_or_else(get_default_port); // Even cleaner when no args are needed
      ```
-   *Quy tắc nhớ nhanh:* Fallback là hằng số rẻ tiền (`0`, `false`) → dùng `.unwrap_or(0)`. Fallback là hàm tính toán hoặc cấp phát chuỗi `String::from(...)` → **luôn dùng `.unwrap_or_else(...)`**.
+   *Rule of thumb:* If the fallback is a cheap constant (`0`, `false`), use `.unwrap_or(0)`. If the fallback computes something or allocates a string like `String::from(...)`, **always use `.unwrap_or_else(...)`**.
 
 ---
 
-## 7. Hợp đồng hành vi: interface, class và trait, struct
+## 7. Behavioral Contracts: interface, class vs trait, struct
 
-### Giống JS/TS
-`trait` trong Rust đóng vai trò bản hợp đồng hành vi rất giống `interface` trong TypeScript (mô tả các method cần có, hỗ trợ cả generic constraint `<T: MyTrait>` giống `<T extends MyInterface>`).
+### Like JS/TS
+A `trait` in Rust acts as a behavioral contract very similar to a TypeScript `interface` (describing required methods and supporting generic constraints like `<T: MyTrait>`, akin to `<T extends MyInterface>`).
 
 ### BUT...
 
-1. **Duck Typing (TS) vs Nominal Explicit Implementation (Rust):**
-   - **TS (Structural Typing):** Chỉ cần một object có đủ các field/method trùng tên & kiểu với `interface Speaker`, TS tự coi nó là `Speaker`.
-   - **Rust:** Kể cả `struct Dog` đã có sẵn hàm `fn speak(&self)`, nó **vẫn chưa implement `trait Speak`** cho đến khi bạn viết tường minh:
+1. **Duck Typing (TS) vs. Nominal Explicit Implementation (Rust):**
+   - **TS (Structural Typing):** As long as an object has matching field/method names and types for `interface Speaker`, TS considers it a `Speaker`.
+   - **Rust:** Even if `struct Dog` already has `fn speak(&self)`, it **still does not implement `trait Speak`** until you write it explicitly:
      ```rust
      impl Speak for Dog {
          fn speak(&self) -> String {
-             String::from("Gâu!")
+             String::from("Woof!")
          }
      }
      ```
-   *Điểm cộng cực lớn của `trait`:* Bạn có thể gắn thêm method mới (implement một `trait` của bạn) cho kiểu có sẵn như `i32`, `String`, hoặc struct từ thư viện ngoài (miễn là bạn sở hữu `trait` hoặc kiểu đó — gọi là *Orphan Rule*). JS/TS mà sửa `String.prototype` là bị "ăn gậy" ngay!
+   *Huge upside of `trait`:* You can attach new methods (implement your own `trait`) onto built-in types like `i32`, `String`, or third-party structs (as long as you own either the `trait` or the type — the *Orphan Rule*). In JS/TS, monkey-patching `String.prototype` gets you slapped in code review!
 
-2. **Không có `class` và không có `extends` (Kế thừa):**
-   - Rust tách hoàn toàn dữ liệu (`struct` / `enum`) khỏi hành vi (`impl`). Không có chuỗi prototype, không có `super()`, không có kế thừa `Admin extends User`.
-   - Thay vào đó Rust dùng **Composition + Traits**.
+2. **No `class` and no `extends` (Inheritance):**
+   - Rust completely separates data (`struct` / `enum`) from behavior (`impl`). No prototype chains, no `super()`, no `Admin extends User`.
+   - Instead, Rust uses **Composition + Traits**.
 
-3. **Không có `this` "lật mặt" và từ khóa `new`:**
-   - **JS:** `this` phụ thuộc vào *cách gọi hàm* (`const f = obj.method; f()` làm mất `this`, phải `.bind(obj)` hoặc dùng arrow function).
-   - **Rust:** Tham số đầu tiên luôn ghi rõ `&self` (đọc), `&mut self` (sửa), hoặc `self` (nuốt mất quyền sở hữu). Không có từ khóa `new`; hàm tạo chỉ là quy ước đặt tên `Self::new(...)` (associated function, giống `static` factory).
+3. **No shape-shifting `this` and no `new` keyword:**
+   - **JS:** `this` depends on *how the function is called* (`const f = obj.method; f()` loses `this`, forcing `.bind(obj)` or arrow functions).
+   - **Rust:** The first parameter always explicitly declares `&self` (read), `&mut self` (mutate), or `self` (consume ownership). There is no `new` keyword; constructors are simply a naming convention `Self::new(...)` (an associated function, like a `static` factory).
 
-4. **Đa hình Tĩnh (`impl Trait`) vs Động (`dyn Trait`):**
-   - **TS:** `interface` biến mất lúc biên dịch; mọi object chạy qua cơ chế tham chiếu động ở runtime.
-   - **Rust:** Mặc định khi viết `fn say(a: &impl Speak)` (hoặc `<T: Speak>`), compiler tự sinh bản code tối ưu riêng cho từng kiểu cụ thể lúc compile (*Static Dispatch / Monomorphization* — không tốn chi phí tra bảng ảo). Chỉ khi nào bạn cần chứa hỗn hợp nhiều kiểu khác nhau trong cùng một mảng (`Vec<Box<dyn Speak>>`), bạn mới bật *Dynamic Dispatch* với từ khóa `dyn`.
+4. **Static Dispatch (`impl Trait`) vs. Dynamic Dispatch (`dyn Trait`):**
+   - **TS:** `interface` is erased at compile time; objects go through dynamic runtime property lookups.
+   - **Rust:** By default, when you write `fn say(a: &impl Speak)` (or `<T: Speak>`), the compiler generates specialized machine code for each concrete type at compile time (*Static Dispatch / Monomorphization* — zero vtable overhead). Only when you need to mix multiple concrete types in the same collection (`Vec<Box<dyn Speak>>`) do you opt into *Dynamic Dispatch* with the `dyn` keyword.
 
 ---
 
-## 8. Xử lý lỗi: try catch và Result
+## 8. Error Handling: try catch and Result
 
-### Giống JS/TS
-Đều cho phép hàm cấp dưới báo lỗi và đẩy trách nhiệm xử lý lỗi ngược lên cho hàm cấp trên gọi nó.
+### Like JS/TS
+Both allow lower-level functions to report errors and propagate error-handling responsibility upward to callers.
 
 ### BUT...
 
-1. **Lỗi ẩn trong bóng tối (JS) vs Lỗi nằm lộ thiên trên chữ ký hàm (Rust):**
-   - **JS/TS:** Ngay cả trong TypeScript, `function parseConfig(s: string): Config` **không hề cho biết** hàm này có thể `throw` những loại lỗi gì! Quên bọc `try/catch` là app crash lúc runtime.
-   - **Rust:** Không có `try / catch` và không có `throw`. Lỗi có thể phục hồi được trả về qua `Result<T, E>` (trong đó `T` là kiểu khi thành công, `E` là kiểu lỗi). Nhìn chữ ký hàm là thấy ngay khả năng lỗi, và compiler **ép bạn phải xử lý** mới lấy được `T` ra dùng.
+1. **Invisible errors in the dark (JS) vs. Errors exposed right in the function signature (Rust):**
+   - **JS/TS:** Even in TypeScript, `function parseConfig(s: string): Config` **gives zero clue** about what errors it might `throw`! Forget a `try/catch` and the app crashes at runtime.
+   - **Rust:** No `try / catch` and no `throw`. Recoverable errors are returned via `Result<T, E>` (where `T` is the success type and `E` is the error type). One glance at the signature reveals whether a function can fail, and the compiler **forces you to handle it** before extracting `T`.
 
-2. **Toán tử `?` thay thế gọn gàng cho việc ném lỗi lên trên:**
-   Thay vì phải viết khối `try { ... } catch (e) { throw e; }`, Rust đặt `?` ngay cuối biểu thức có thể lỗi:
+2. **The `?` operator cleanly replaces re-throwing errors:**
+   Instead of writing `try { ... } catch (e) { throw e; }`, Rust puts `?` at the end of a fallible expression:
    ```rust
    fn read_port(s: &str) -> Result<u16, std::num::ParseIntError> {
-       let port = s.trim().parse::<u16>()?; // Nếu Err -> tự return Err sớm ngay tại đây!
+       let port = s.trim().parse::<u16>()?; // If Err -> early return Err right here!
        Ok(port)
    }
    ```
 
-3. **`panic!` KHÔNG phải `throw`:**
-   Đừng dùng `panic!` (hay `.unwrap()` bừa bãi) để thay cho `throw` trong nghiệp vụ thông thường. `panic!` dành cho **lỗi bất biến / bug nghiêm trọng không thể cứu vãn** (như truy cập ngoài biên mảng), chứ không phải cơ chế flow control để bắt lại như `try/catch`.
+3. **`panic!` is NOT `throw`:**
+   Do not use `panic!` (or indiscriminate `.unwrap()`) as a substitute for `throw` in normal business logic. `panic!` is reserved for **invariant violations / unrecoverable bugs** (like out-of-bounds indexing), not control flow to be caught like `try/catch`.
 
 ---
 
-## 9. Toán tử 3 ngôi, dấu hỏi và tư duy Expression
+## 9. Ternary Operator, Question Mark, and Expression-Oriented Thinking
 
-### Giống JS/TS
-Cả hai đều muốn viết gán giá trị theo điều kiện ngắn gọn trên 1 dòng.
+### Like JS/TS
+Both aim for concise single-line conditional value assignment.
 
 ### BUT...
 
-1. **Không có toán tử 3 ngôi `cond ? a : b`:**
-   Trong Rust, dấu **`?` đã dành riêng để truyền lỗi (`Result`/`Option`)** rồi! Thay cho `? :`, Rust biến chính `if / else` (và `match`, và cả block `{ ... }`) thành **expression trả về giá trị**:
+1. **No ternary operator `cond ? a : b`:**
+   In Rust, **`?` is already reserved for error propagation (`Result`/`Option`)**! Instead of `? :`, Rust turns `if / else` itself (along with `match` and `{ ... }` blocks) into **value-returning expressions**:
    ```rust
-   // JS: const label = score >= 5 ? "Đậu" : "Rớt";
-   let label = if score >= 5 { "Đậu" } else { "Rớt" };
+   // JS: const label = score >= 5 ? "Pass" : "Fail";
+   let label = if score >= 5 { "Pass" } else { "Fail" };
    ```
-   *(Chú ý: không có `;` sau `"Đậu"` và `"Rớt"`, nhưng có `;` sau dấu `}` cuối cùng của lệnh `let`).*
+   *(Note: no `;` after `"Pass"` or `"Fail"`, but there is a `;` after the final `}` of the `let` statement).*
 
-2. **Dấu `;` làm thay đổi hoàn toàn ý nghĩa dòng cuối trong `{ ... }`:**
-   - **JS:** `{ return x + 1; }` — thiếu `return` là hàm trả về `undefined`.
-   - **Rust:** Dòng cuối của block/hàm **không có `;`** tự động là giá trị trả về (giống implicit return `=> x + 1` của arrow function JS). Lỡ tay thêm `;` vào cuối, block biến thành trả về `()` (*unit type*, giống `void`). Còn khi muốn thoát sớm giữa hàm (`if ... { return ...; }`), **bắt buộc dùng từ khóa `return`**.
+2. **A trailing `;` completely changes the meaning of the last line in `{ ... }`:**
+   - **JS:** `{ return x + 1; }` — omit `return` and the function returns `undefined`.
+   - **Rust:** The final line of a block/function **without `;`** is automatically the return value (like JS arrow implicit return `=> x + 1`). Accidentally add `;` at the end and the block evaluates to `()` (*unit type*, like `void`). When you want to exit early mid-function (`if ... { return ...; }`), **you must use the `return` keyword**.
 
 ---
 
-## 10. Chuỗi ký tự: string và String, str
+## 10. Strings: string vs String, str
 
-### Giống JS/TS
-Đều dùng nháy kép `"..."`, có chuỗi template tiện lợi (`format!("Xin chào {name}")` ↔ `` `Xin chào ${name}` ``), và có các method quen thuộc như `.trim()`, `.contains()`, `.starts_with()`, `.split()`.
+### Like JS/TS
+Both use double quotes `"..."`, have convenient string interpolation (`format!("Hello {name}")` ↔ `` `Hello ${name}` ``), and offer familiar methods like `.trim()`, `.contains()`, `.starts_with()`, `.split()`.
 
 ### BUT...
 
-1. **Một `string` (JS) vs Hai kiểu `String` và `&str` (Rust):**
-   - **JS:** `string` là bất biến, được GC quản lý. Cắt chuỗi `.slice()` hay nối chuỗi tạo chuỗi mới tự động.
+1. **One `string` (JS) vs. Two types `String` and `&str` (Rust):**
+   - **JS:** `string` is immutable and GC-managed. Slicing `.slice()` or concatenating allocates new strings automatically.
    - **Rust:**
-     - `String`: sở hữu vùng nhớ trên Heap, co giãn/sửa nội dung được (`push_str`, `clear`).
-     - `&str` (*string slice*): chỉ là góc nhìn (con trỏ + độ dài) trỏ vào chuỗi có sẵn, chỉ đọc, không tốn cấp phát Heap. Hàm nhận tham số chỉ đọc nên luôn nhận `&str` (vì truyền được cả `"literal"` lẫn `&my_string`).
+     - `String`: owns a heap-allocated buffer; growable and mutable (`push_str`, `clear`).
+     - `&str` (*string slice*): a read-only view (pointer + length) into existing string data, zero heap allocation. Functions taking read-only text should always accept `&str` (since it accepts both `"literal"` and `&my_string`).
 
-2. **Cấm truy cập `s[0]` theo index:**
-   - **JS:** `"Xin"[0]` cho `"X"`, nhưng với emoji `"🦀"[0]` lại ra nửa ký tự UTF-16 bị hỏng (`'\ud83e'`).
-   - **Rust:** Chuỗi luôn mã hóa **UTF-8** (ký tự dài từ 1 đến 4 bytes). Rust **cấm thẳng `s[0]` lúc compile** để bạn không vô tình cắt đôi một ký tự tiếng Việt có dấu hoặc emoji, và tránh hiểu nhầm độ phức tạp `O(1)` thành `O(n)`. Muốn duyệt từng ký tự, dùng `s.chars()`.
+2. **Indexing `s[0]` is forbidden:**
+   - **JS:** `"Hello"[0]` yields `"H"`, but for emojis `"🦀"[0]` produces a broken UTF-16 half-surrogate (`'\ud83e'`).
+   - **Rust:** Strings are always **UTF-8** encoded (characters take 1 to 4 bytes). Rust **forbids `s[0]` at compile time** so you never accidentally slice an accented character or emoji in half, and never mistake an $O(n)$ scan for $O(1)$ indexing. To iterate over characters, use `s.chars()`.
 
 ---
 
-## 11. Module và quản lý gói: npm và Cargo
+## 11. Modules and Package Management: npm and Cargo
 
-### Giống JS/TS
-Hệ sinh thái cực kỳ quen tay nếu bạn đã dùng `npm`/`pnpm`:
+### Like JS/TS
+The ecosystem feels right at home if you've used `npm`/`pnpm`:
 - [`Cargo.toml`](./Cargo.toml) ↔ `package.json`
 - [`Cargo.lock`](./Cargo.lock) ↔ `package-lock.json` / `pnpm-lock.yaml`
 - `crates.io` ↔ `npm` registry (`cargo add serde` ↔ `npm install serde`)
-- `pub` ↔ `export` (trong Rust mọi thứ mặc định **private**, phải gắn `pub` mới lộ ra ngoài)
+- `pub` ↔ `export` (in Rust everything is **private** by default; add `pub` to expose it)
 - `use` ↔ `import`
 
 ### BUT...
 
-1. **`import` tự kéo file (JS) vs `use` KHÔNG tự nạp file (Rust):**
-   - **JS/TS:** Chỉ cần gõ `import { foo } from "./bar";` là bundler tự tìm và nạp file `bar.ts`.
-   - **Rust:** `use` chỉ là **tạo đường tắt tên gọi** (*alias*), hoàn toàn không nạp file! Một file mới như `src/bar.rs` chỉ tồn tại trong project khi file cha (`src/main.rs` hoặc `src/lib.rs`) khai báo rõ **`mod bar;`**.
+1. **`import` pulls in files (JS) vs. `use` does NOT load files (Rust):**
+   - **JS/TS:** Just write `import { foo } from "./bar";` and the bundler finds and loads `bar.ts`.
+   - **Rust:** `use` only **creates a path shortcut** (*alias*); it never loads files! A new file like `src/bar.rs` only exists in the project once a parent file (`src/main.rs` or `src/lib.rs`) explicitly declares **`mod bar;`**.
 
-2. **Không có `node_modules` phình to từng project & Tooling tất cả trong một:**
-   - JS thường ghép nối `npm/pnpm` + `tsc` + `eslint` + `prettier` + `vitest/jest` + `vite`.
-   - Rust gom hết vào một đầu mối `cargo`: `cargo check` (check nhanh), `cargo clippy` (linter), `cargo fmt` (formatter), `cargo test` (test runner), `cargo build --release` (build tối ưu). Các thư viện tải về được cache chung toàn máy, không nhân bản hàng trăm MB `node_modules` vào mỗi repo.
+2. **No per-project `node_modules` bloat & All-in-one Tooling:**
+   - JS typically stitches together `npm/pnpm` + `tsc` + `eslint` + `prettier` + `vitest/jest` + `vite`.
+   - Rust unifies everything under `cargo`: `cargo check` (fast check), `cargo clippy` (linter), `cargo fmt` (formatter), `cargo test` (test runner), `cargo build --release` (optimized build). Downloaded crates are cached globally per machine instead of duplicating hundreds of MBs of `node_modules` in every repo.
 
 ---
 
-## 12. Lập trình bất đồng bộ: async await và đa luồng
+## 12. Asynchronous Programming: async await and Multithreading
 
-*(Phần này bạn sẽ gặp ở các chặng nâng cao hơn, nắm trước tư duy để khỏi bỡ ngỡ)*
+*(You'll encounter this in the advanced stages — learn the mindset early so it won't catch you off guard)*
 
-### Giống JS/TS
-Rust cũng dùng `async fn` và `await` để viết code bất đồng bộ nhìn tuần tự, dễ đọc:
+### Like JS/TS
+Rust also uses `async fn` and `await` so asynchronous code reads sequentially and cleanly:
 ```rust
 let data = fetch_user(id).await?;
 ```
 
 ### BUT...
 
-1. **Vị trí `.await` nằm ở ĐUÔI:** JS viết `await fetchUser(id)`, Rust viết `fetch_user(id).await` (để nối chuỗi cực mượt với toán tử `?`, ví dụ `fetch_user(id).await?.name`).
-2. **JS `Promise` là Eager vs Rust `Future` là Lazy & Không có Runtime tích hợp:**
-   - **JS:** Vừa gọi `const p = fetch(url);` là `Promise` đã tự động chạy ngầm trên Event Loop có sẵn của Node.js / Browser rồi.
-   - **Rust:** Thư viện chuẩn không gắn sẵn Event Loop. Gọi một `async fn` chỉ trả về một `Future` **đứng im không chạy gì cả**, cho tới khi bạn `.await` nó hoặc ném vào một async runtime bên ngoài (phổ biến nhất là `tokio`).
-3. **Đa luồng thật (Multi-threading) không sợ Data Race:**
-   - JS mặc định đơn luồng (single-threaded Event Loop), muốn chạy nhiều nhân CPU phải mở Worker gửi message qua lại.
-   - Rust chạy **đa luồng OS thật sự** (`std::thread` hoặc multi-thread executor), chia sẻ dữ liệu trực tiếp qua bộ nhớ an toàn nhờ Borrow Checker + 2 trait `Send`/`Sync` chặn lỗi tranh chấp dữ liệu (*Data Race*) **ngay lúc biên dịch**.
+1. **`.await` goes at the END:** JS writes `await fetchUser(id)`, while Rust writes `fetch_user(id).await` (allowing seamless chaining with `?`, e.g., `fetch_user(id).await?.name`).
+2. **JS `Promise` is Eager vs. Rust `Future` is Lazy & Has No Built-in Runtime:**
+   - **JS:** Calling `const p = fetch(url);` immediately kicks off execution in the background on Node.js/Browser's built-in Event Loop.
+   - **Rust:** The standard library ships no Event Loop. Calling an `async fn` returns a `Future` that **sits completely idle** until you `.await` it or hand it to an external async runtime (most commonly `tokio`).
+3. **True Multithreading without Data Races:**
+   - JS defaults to a single-threaded Event Loop; utilizing multiple CPU cores requires spawning Workers and passing messages.
+   - Rust runs **true OS multithreading** (`std::thread` or a multi-threaded executor), safely sharing memory directly thanks to the Borrow Checker + `Send`/`Sync` traits catching *Data Races* **at compile time**.
 
 ---
 
-## 13. Cheat Sheet tra nhanh: JS và Rust
+## 13. Quick Cheat Sheet: JS/TS to Rust
 
-| JS / TS | Rust tương đương | Cú "cua gắt" (Khác biệt quan trọng nhất) |
+| JS / TS | Rust Equivalent | The "Sharp Turn" (Key Difference) |
 | :--- | :--- | :--- |
-| `const x = 1` | `let x = 1;` | Rust `let` bất biến **sâu** (khóa cả ruột struct/Vec); `const` là hằng số **compile-time** |
-| `let x = 1` | `let mut x = 1;` | Khai báo lại `let x = ...` cùng tên (Shadowing) hoàn toàn hợp lệ |
-| `(x) => x + 1` | `\|x\| x + 1` | Tham số nhận callback phải phân biệt `fn` vs `Fn` / `FnMut` / `FnOnce`; dùng `move` nếu trả closure ra ngoài |
-| `arr.map(f).filter(g)` | `v.iter().map(f).filter(g).collect()` | Rust **Lazy** (chỉ chạy ở `.collect()`/consumer); chọn rõ `.iter()`, `.iter_mut()`, hay `.into_iter()` |
-| `{ ...obj, a: 1 }` | `Obj { a: 1, ..obj }` | `..obj` luôn đứng **cuối** và sẽ **Move** các field không phải `Copy` (làm hỏng `obj` cũ) |
-| `type U = { tag: ... }` | `enum U { ... }` | Native sum type, bắt buộc `match` hết 100% nhánh; `match &u` nếu không muốn bị Move |
-| `x ?? fallback()` | `x.unwrap_or_else(\|\| fallback())` | `.unwrap_or(fallback())` chạy **eager** (luôn gọi `fallback()` trước kể cả khi có giá trị!) |
-| `x?.y` | `.map(\|v\| v.y)` hoặc `?` | Không có `null`/`undefined`, không có truthy/falsy; `if` chỉ nhận `bool` |
-| `cond ? a : b` | `if cond { a } else { b }` | Dấu `?` dành cho lỗi; block `{ ... }` bỏ `;` dòng cuối để trả về giá trị |
-| `interface` + `class` | `trait` + `struct` / `impl` | Không `extends`, không duck typing (phải `impl Trait for Type`), không `this` ngầm |
-| `try / catch` + `throw` | `Result<T, E>` + `?` | Lỗi nằm thẳng trên kiểu trả về; `panic!` không phải `throw` để bắt lại |
-| `string` | `String` (Heap) & `&str` (slice) | Chuỗi UTF-8, cấm `s[0]`, dùng `s.chars()` |
-| `import` + `package.json` | `mod` + `use` + [`Cargo.toml`](./Cargo.toml) | `use` không nạp file; file cha phải khai báo `mod ten_file;` |
-| `await fn()` (Promise) | `fn().await` (Future) | Future là **Lazy** và cần runtime ngoài (như `tokio`) để chạy |
+| `const x = 1` | `let x = 1;` | Rust's `let` is **deeply** immutable (locks struct/`Vec` contents); `const` is **compile-time** |
+| `let x = 1` | `let mut x = 1;` | Redeclaring `let x = ...` with the same name (Shadowing) is completely valid |
+| `(x) => x + 1` | `\|x\| x + 1` | Callback params distinguish `fn` vs `Fn` / `FnMut` / `FnOnce`; use `move` when returning closures |
+| `arr.map(f).filter(g)` | `v.iter().map(f).filter(g).collect()` | Rust is **Lazy** (runs only at `.collect()`/consumer); pick `.iter()`, `.iter_mut()`, or `.into_iter()` |
+| `{ ...obj, a: 1 }` | `Obj { a: 1, ..obj }` | `..obj` always goes **last** and **Moves** non-`Copy` fields (partially consuming old `obj`) |
+| `type U = { tag: ... }` | `enum U { ... }` | Native sum type, exhaustive `match` required; `match &u` to avoid Moving |
+| `x ?? fallback()` | `x.unwrap_or_else(\|\| fallback())` | `.unwrap_or(fallback())` is **eager** (always evaluates `fallback()` even when `Some`!) |
+| `x?.y` | `.map(\|v\| v.y)` or `?` | No `null`/`undefined`, no truthy/falsy; `if` only takes `bool` |
+| `cond ? a : b` | `if cond { a } else { b }` | `?` is reserved for errors; omit `;` on the last line of `{ ... }` to return a value |
+| `interface` + `class` | `trait` + `struct` / `impl` | No `extends`, no duck typing (must `impl Trait for Type`), no implicit `this` |
+| `try / catch` + `throw` | `Result<T, E>` + `?` | Errors live right in the return type; `panic!` is not a catchable `throw` |
+| `string` | `String` (Heap) & `&str` (slice) | UTF-8 strings; `s[0]` is forbidden, use `s.chars()` |
+| `import` + `package.json` | `mod` + `use` + [`Cargo.toml`](./Cargo.toml) | `use` doesn't load files; parent file must declare `mod file_name;` |
+| `await fn()` (Promise) | `fn().await` (Future) | Futures are **Lazy** and require an external runtime (like `tokio`) to execute |

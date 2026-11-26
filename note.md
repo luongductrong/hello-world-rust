@@ -1,73 +1,75 @@
-### Bài 0: Làm chủ Cargo & quy trình code Rust hàng ngày
+### Lesson 0: Mastering Cargo & the Daily Rust Coding Workflow
 
-1. **`cargo check`** — _Kiểm tra code nhanh nhất (dùng liên tục lúc đang viết)_
-2. **`cargo run`** (và `cargo build`) — _Biên dịch và chạy_
-   - `cargo build`: dịch code thành file thực thi `target\debug\hello-world.exe` (chế độ dev, dịch nhanh để debug). Khi cần bản tối ưu tốc độ để phát hành thì dùng `cargo build --release` (nằm trong `target\release\`).
-   - `cargo run`: tự động build nếu code có sửa rồi chạy luôn file `.exe` đó.
+> **Language:** English | [Tiếng Việt](./note.vi.md)
 
-3. **`cargo fmt`** — _Tự động làm đẹp code theo chuẩn Rust_
-   - `cargo fmt`: tự căn thụt đầu dòng, khoảng trắng, sắp xếp `use` trực tiếp vào file.
-   - `cargo fmt --check`: chỉ kiểm tra xem file có đúng chuẩn format chưa (không sửa file).
+1. **`cargo check`** — _Fastest code check (run continuously while coding)_
+2. **`cargo run`** (and `cargo build`) — _Compile and run_
+   - `cargo build`: compiles code into an executable `target\debug\hello-world.exe` (dev mode, fast compilation for debugging). When you need a speed-optimized release binary, use `cargo build --release` (placed in `target\release\`).
+   - `cargo run`: automatically builds if code changed, then immediately runs that `.exe` file.
 
-4. **`cargo clippy`** — _Trợ lý bắt "code mùi" & gợi ý viết chuẩn Rust_
+3. **`cargo fmt`** — _Automatically format code to Rust standards_
+   - `cargo fmt`: automatically fixes indentation, whitespace, and sorts `use` imports directly in files.
+   - `cargo fmt --check`: only checks if files conform to formatting standards (without modifying them).
 
-5. **`cargo test`** & **`cargo add`** _(sẽ dùng ở các chặng sau)_
-   - `cargo test`: chạy các bài test tự động trong project.
-   - `cargo add <tên_crate>`: cài thêm thư viện ngoài vào [`Cargo.toml`](./Cargo.toml) (không cần mở file gõ tay).
+4. **`cargo clippy`** — _Assistant for catching "code smells" & suggesting idiomatic Rust_
 
-**Nhịp làm việc chuẩn khi mở VS Code:**
-Gõ code (nhìn gợi ý/báo đỏ từ `rust-analyzer`) → Lưu (`Ctrl + S` tự `fmt`) → `cargo clippy` / `cargo check` → `cargo run` để kiểm chứng kết quả.
+5. **`cargo test`** & **`cargo add`** _(used in later stages)_
+   - `cargo test`: runs automated tests in the project.
+   - `cargo add <crate_name>`: adds external libraries to [`Cargo.toml`](./Cargo.toml) (no need to open and edit manually).
+
+**Standard workflow rhythm in VS Code:**
+Write code (watch hints/red squiggles from `rust-analyzer`) → Save (`Ctrl + S` auto-runs `fmt`) → `cargo clippy` / `cargo check` → `cargo run` to verify results.
 
 ---
 
-### Bài 1: Biến, Kiểu dữ liệu & Hàm (Đối chiếu TS / Java / C)
+### Lesson 1: Variables, Data Types & Functions (Compared with TS / Java / C)
 
-#### 1. Biến: `let`, `let mut`, `const` và Shadowing
+#### 1. Variables: `let`, `let mut`, `const`, and Shadowing
 
-- **`let` mặc định bất biến (immutable):** giống `const` trong JS/TS hoặc `final` biến cục bộ trong Java. Muốn sửa giá trị phải khai báo **`let mut`**.
-- **`const` trong Rust:** hằng số _compile-time_ (giống `static final` hằng số trong Java), **bắt buộc** ghi rõ kiểu và viết HOA (`const MAX_RETRY: u32 = 3;`).
-- **Shadowing:** khai báo lại `let x = ...` cùng tên trong cùng scope là hợp lệ, thậm chí **đổi được kiểu dữ liệu** (ví dụ `let input = "42"; let input: i32 = 42;`), khác với JS/TS/Java báo lỗi trùng tên biến.
+- **`let` is immutable by default:** like `const` in JS/TS or `final` local variables in Java. To mutate a value, you must declare **`let mut`**.
+- **`const` in Rust:** a _compile-time_ constant (like `static final` constants in Java); **must** specify its type explicitly and use UPPERCASE (`const MAX_RETRY: u32 = 3;`).
+- **Shadowing:** redeclaring `let x = ...` with the same name in the same scope is valid, and can even **change its data type** (e.g., `let input = "42"; let input: i32 = 42;`), unlike JS/TS/Java which report a duplicate variable error.
 
-#### 2. Kiểu dữ liệu cơ bản (Scalar & Compound)
+#### 2. Basic Data Types (Scalar & Compound)
 
-- **Số nguyên:** `i8..i128` (có dấu), `u8..u128` (không dấu). Mặc định là `i32`. Riêng `usize` / `isize` theo kích thước con trỏ hệ thống (32/64-bit, dùng làm index mảng như `size_t` trong C).
-- **Số thực:** `f64` (mặc định, như `number` JS / `double` Java) và `f32`.
-- **Khác:** `bool` (`true`/`false`), `char` (4 bytes Unicode, dùng dấu nháy đơn `'🦀'`), chuỗi dùng nháy kép.
-- **Tuple:** `(i32, f64, bool)` — giống tuple trong TS, truy cập `tup.0` hoặc destructuring `let (a, b, c) = tup;`.
-- **Array:** `[i32; 3]` — độ dài **cố định lúc compile** (như mảng tĩnh trong C). Mảng co giãn giống `Array` JS / `ArrayList` Java là `Vec<T>` (học sau).
+- **Integers:** `i8..i128` (signed), `u8..u128` (unsigned). Default is `i32`. `usize` / `isize` match the system pointer size (32/64-bit, used for array indexing like `size_t` in C).
+- **Floats:** `f64` (default, like JS `number` / Java `double`) and `f32`.
+- **Others:** `bool` (`true`/`false`), `char` (4-byte Unicode, uses single quotes `'🦀'`), strings use double quotes.
+- **Tuple:** `(i32, f64, bool)` — like a TS tuple, accessed via `tup.0` or destructuring `let (a, b, c) = tup;`.
+- **Array:** `[i32; 3]` — **compile-time fixed length** (like static arrays in C). Growable arrays like JS `Array` / Java `ArrayList` are `Vec<T>` (covered later).
 
-#### 3. Hàm & Tư duy Expression
+#### 3. Functions & Expression-Oriented Thinking
 
-- Tham số và giá trị trả về **bắt buộc** ghi rõ kiểu: `fn add(a: i32, b: i32) -> i32`.
+- Parameters and return values **must** have explicit types: `fn add(a: i32, b: i32) -> i32`.
 - **Statement vs Expression:**
-  - Dòng có `;` là _statement_ (thực hiện hành động, không trả về giá trị).
-  - Dòng cuối trong `{ ... }` **không có `;`** là _expression_ — tự động là giá trị trả về (giống arrow function `=> a + b` trong JS). Nếu thêm `;` vào cuối, hàm trả về `()` (_unit type_, tương đương `void`).
-- **Block `{ ... }`:** Là một _expression_ tạo scope cục bộ và trả về dòng cuối không có `;` (không phải anonymous function/closure; closure thật trong Rust dùng `|x| x + 1`, tương đương `(x) => x + 1` ở JS).
-- **Lưu ý số thực & format:** `f64` dùng chuẩn IEEE 754 nên có sai số nhị phân giống JS (ví dụ `37.0 * 1.8 + 32.0 = 98.60000000000001`). Khi in dùng `println!("{fahrenheit:.1}");` để hiển thị 1 chữ số thập phân.
+  - A line ending with `;` is a _statement_ (performs an action, returns no value).
+  - The final line inside `{ ... }` **without `;`** is an _expression_ — automatically serving as the return value (like `=> a + b` arrow functions in JS). Adding `;` at the end makes the function return `()` (_unit type_, equivalent to `void`).
+- **Block `{ ... }`:** Is an _expression_ that creates a local scope and evaluates to its trailing line without `;` (not an anonymous function/closure; real closures in Rust use `|x| x + 1`, equivalent to `(x) => x + 1` in JS).
+- **Float precision & formatting note:** `f64` uses IEEE 754 so it has binary rounding inaccuracies like JS (e.g., `37.0 * 1.8 + 32.0 = 98.60000000000001`). When printing, use `println!("{fahrenheit:.1}");` to display 1 decimal place.
 
-#### 4. Điều khiển luồng (`if/else`, `loop`, `while`, `for`)
+#### 4. Control Flow (`if/else`, `loop`, `while`, `for`)
 
-- **Không có toán tử 3 ngôi `? :`** — dùng thẳng `if/else` như một expression: `let status = if temp > 37.5 { "Sốt" } else { "Bình thường" };`.
-- Điều kiện sau `if` / `while` **bắt buộc phải là `bool`** (không có truthy/falsy như JS hay `0`/`1` như C), và **không cần ngoặc tròn** `(...)`.
-- **3 kiểu vòng lặp:**
-  - `loop { ... }`: lặp vô tận (thay `while (true)`), có thể `break value;` để trả về giá trị.
-  - `while cond { ... }`: lặp theo điều kiện.
-  - `for i in 1..=5 { ... }`: lặp theo range (`1..5` là 1→4, `1..=5` là 1→5) hoặc duyệt phần tử. Rust **không có** `for (i = 0; i < n; i++)` kiểu C.
+- **No ternary operator `? :`** — use `if/else` directly as an expression: `let status = if temp > 37.5 { "Fever" } else { "Normal" };`.
+- The condition after `if` / `while` **must be a `bool`** (no truthy/falsy like JS or `0`/`1` like C), and **does not need parentheses** `(...)`.
+- **3 loop constructs:**
+  - `loop { ... }`: infinite loop (replaces `while (true)`), can `break value;` to return a value.
+  - `while cond { ... }`: conditional loop.
+  - `for i in 1..=5 { ... }`: range loop (`1..5` is 1→4, `1..=5` is 1→5) or element iteration. Rust **does not have** C-style `for (i = 0; i < n; i++)`.
 
-- Tư duy "mọi thứ đều là expression"
+- "Everything is an expression" mindset
 
-  `let label = if x > 0 { "dương" } else { "không dương" };`
+  `let label = if x > 0 { "positive" } else { "non-positive" };`
 
-#### 5. Tách file thành module cơ bản (`mod` & `pub`)
+#### 5. Splitting Files into Basic Modules (`mod` & `pub`)
 
-- Trong [`src/main.rs`](./src/main.rs), khai báo `mod lesson_1;` để báo compiler nạp file [`src/lesson_1.rs`](./src/lesson_1.rs) (khác JS/TS là `import` tự kéo file, trong Rust phải có `mod` mới nạp file).
-- Hàm trong module mặc định là **private**; muốn file ngoài gọi được phải thêm `pub fn ...`. Gọi qua `lesson_1::run();` hoặc `use lesson_1::run;` rồi `run();`.
+- In [`src/main.rs`](./src/main.rs), declare `mod lesson_1;` to tell the compiler to load [`src/lesson_1.rs`](./src/lesson_1.rs) (unlike JS/TS where `import` pulls files automatically, Rust requires `mod` to load a file).
+- Functions inside a module are **private** by default; to call them from outside, add `pub fn ...`. Call via `lesson_1::run();` or `use lesson_1::run;` then `run();`.
 
-#### 6. Đọc input bàn phím (`std::io`) & chuyển chuỗi sang số (`parse`)
+#### 6. Reading Keyboard Input (`std::io`) & Parsing Strings to Numbers (`parse`)
 
-- Đọc 1 dòng từ terminal: tạo `let mut input = String::new();` rồi gọi `std::io::stdin().read_line(&mut input)` (`read_line` nối thêm cả `\r\n` vào cuối nên cần `.trim()`).
-- Dùng `print!("...")` không tự xuống dòng cần gọi `io::stdout().flush().unwrap();` để đẩy chữ ra màn hình trước khi dừng chờ nhập.
-- Ép kiểu chuỗi → số an toàn với `parse()` (trả về `Result` thay vì `NaN` như JS):
+- Read 1 line from the terminal: create `let mut input = String::new();` then call `std::io::stdin().read_line(&mut input)` (`read_line` appends `\r\n` at the end, so you need `.trim()`).
+- When using `print!("...")` without a newline, call `io::stdout().flush().unwrap();` to flush text to the screen before blocking for input.
+- Safely parse string → number with `parse()` (returns `Result` instead of `NaN` like JS):
   ```rust
   let guess: u32 = match input.trim().parse() {
       Ok(num) => num,
@@ -77,203 +79,203 @@ Gõ code (nhìn gợi ý/báo đỏ từ `rust-analyzer`) → Lưu (`Ctrl + S` t
 
 ---
 
-### Bài 2: Ownership, Borrowing & Slices ("Trái tim của Rust")
+### Lesson 2: Ownership, Borrowing & Slices ("The Heart of Rust")
 
-#### 1. Tại sao có Ownership? (So với C & JS/Java)
+#### 1. Why Ownership? (Compared to C & JS/Java)
 
-- **C:** tự `malloc`/`free` → nhanh nhưng dễ _double free_ hoặc _use-after-free_.
-- **JS/Java:** dùng Garbage Collector (GC) → an toàn nhưng tốn RAM/GC pause, nhiều biến cùng trỏ và sửa chung 1 object.
-- **Rust:** **không dùng GC, không `free` tay** — compiler theo dõi chủ sở hữu (Owner) lúc compile và tự chèn `drop()` đúng lúc Owner ra khỏi scope `}`.
-- **3 quy tắc vàng:** (1) Mỗi giá trị có đúng 1 Owner; (2) Cùng lúc chỉ có 1 Owner; (3) Owner hết scope → giá trị tự bị `drop()`.
+- **C:** manual `malloc`/`free` → fast, but prone to _double free_ or _use-after-free_.
+- **JS/Java:** Garbage Collector (GC) → safe, but consumes RAM / causes GC pauses, with many variables pointing to and mutating the same object.
+- **Rust:** **no GC, no manual `free`** — the compiler tracks the Owner at compile time and inserts `drop()` automatically right when the Owner goes out of scope `}`.
+- **3 Golden Rules:** (1) Every value has a single Owner; (2) There can only be 1 Owner at a time; (3) When the Owner leaves scope, the value is automatically dropped (`drop()`).
 
 #### 2. `Copy` (Stack) vs `Move` (Heap) & `Clone`
 
-- **Kiểu `Copy`** (nằm gọn trên Stack: `i32`, `f64`, `bool`, `char`, tuple toàn kiểu `Copy`): `let y = x;` sẽ sao chép giá trị, cả `x` và `y` đều dùng bình thường.
-- **Kiểu sở hữu Heap** (như `String`, `Vec<T>`):
-  - `let s2 = s1;` **KHÔNG** tạo 2 tham chiếu trỏ chung như JS/Java, mà là **Move** (chuyển quyền sở hữu sang `s2`, vô hiệu hóa `s1` ngay lúc compile để tránh _double free_).
-  - Truyền `String` (không phải `&`) vào hàm cũng làm **Move** quyền sở hữu vào hàm đó; kết thúc hàm biến bị `drop()`.
-  - Muốn nhân bản thật trên Heap (deep copy) phải gọi tường minh `.clone()`: `let s2 = s1.clone();`.
+- **`Copy` types** (fit cleanly on the Stack: `i32`, `f64`, `bool`, `char`, tuples of all `Copy` types): `let y = x;` copies the value, so both `x` and `y` remain completely usable.
+- **Heap-owning types** (like `String`, `Vec<T>`):
+  - `let s2 = s1;` does **NOT** create 2 shared references like JS/Java — it performs a **Move** (transfers ownership to `s2`, invalidating `s1` at compile time to prevent _double free_).
+  - Passing a `String` (without `&`) into a function also **Moves** ownership into that function; when the function ends, the variable is dropped (`drop()`).
+  - To truly duplicate Heap data (deep copy), call `.clone()` explicitly: `let s2 = s1.clone();`.
 
 #### 3. References & Borrowing (`&T` vs `&mut T`)
 
-- **Reference (`&`)** là tham chiếu an toàn (không bao giờ `null`, không bao giờ trỏ vào vùng đã `drop`), giúp hàm **mượn** dữ liệu mà không lấy mất Ownership.
-- **Quy tắc Borrow Checker (chống Data Race lúc compile):**
-  - **`&T` (Shared / Immutable Reference):** Mượn để đọc — **nhiều nơi** có thể cùng giữ `&T` một lúc, không được sửa.
-  - **`&mut T` (Exclusive / Mutable Reference):** Mượn để sửa — tại 1 thời điểm chỉ được tồn tại **duy nhất 1 `&mut T`**, và không ai khác được giữ cả `&T` lẫn `&mut T` cùng lúc.
-- **Non-Lexical Lifetimes (NLL):** Một lần mượn kết thúc ngay tại **dòng cuối cùng mà biến tham chiếu đó còn được sử dụng** (chứ không cần đợi tới dấu `}` cuối block).
-- Khi sửa giá trị nguyên thủy qua `&mut`, dùng toán tử giải tham chiếu `*` (ví dụ `*n += 1;`); khi gọi method (như `s.push_str("!")`), Rust tự động dereference.
+- **Reference (`&`)** is a safe reference (never `null`, never points to already-dropped memory), allowing functions to **borrow** data without taking Ownership.
+- **Borrow Checker Rules (preventing Data Races at compile time):**
+  - **`&T` (Shared / Immutable Reference):** Read-only borrow — **multiple places** can hold `&T` simultaneously, with no mutation allowed.
+  - **`&mut T` (Exclusive / Mutable Reference):** Mutable borrow — at any given time, there can be **at most ONE `&mut T`**, and nobody else can hold either `&T` or `&mut T` at the same time.
+- **Non-Lexical Lifetimes (NLL):** A borrow ends right at **the last line where that reference variable is actually used** (no need to wait until the closing `}` of the block).
+- When mutating a primitive via `&mut`, use the dereference operator `*` (e.g., `*n += 1;`); when calling methods (like `s.push_str("!")`), Rust automatically dereferences for you.
 
-#### 4. Slices (`&str` và `&[T]`)
+#### 4. Slices (`&str` and `&[T]`)
 
-- **Slice** là tham chiếu tới một **phần liên tiếp** của dữ liệu (chỉ gồm con trỏ + độ dài `len`, không sở hữu Heap).
+- A **Slice** is a reference to a **contiguous sequence** of data (just a pointer + length `len`, owning no Heap memory).
 - **`&str` vs `&String`:**
-  - `String`: sở hữu chuỗi trên Heap, co giãn được (`push`, `push_str`, `clear`).
-  - `&str`: lát cắt chuỗi chỉ đọc (_string slice_). Luôn ưu tiên nhận `s: &str` cho tham số hàm chỉ đọc vì nó nhận được cả `&String` (nhờ _Deref coercion_), string literal `"abc"`, lẫn đoạn cắt `&s[0..3]`.
-  - Chỉ dùng `&mut String` khi hàm cần thay đổi độ dài/nội dung chuỗi gốc, và trả về `String` khi hàm tạo chuỗi mới.
-- **Tương tự với mảng/Vec:** dùng `&[T]` (ví dụ `nums: &[i32]`) thay vì `&Vec<i32>` để nhận được cả array `[i32; N]`, `Vec<i32>`, lẫn lát cắt `&arr[1..3]`.
-- **Lưu ý UTF-8:** Cắt chuỗi `&s[start..end]` là cắt theo **byte**, nếu cắt giữa chừng một ký tự tiếng Việt/emoji sẽ bị panic! Nên dùng `char_indices()` hoặc `.find(...)` để lấy vị trí byte an toàn.
-- **Expression cuối hàm vs `return` sớm:** Chỉ dùng expression (không `return`, không `;`) ở dòng cuối cùng trả về kết quả của khối/hàm; khi thoát sớm giữa vòng `for` / `loop` (early return), **bắt buộc dùng `return ...;`**.
-- **Hiểu thông báo lỗi `clear()` + slice:** `word` mượn `&sentence` kéo dài tới dòng `println!("{word}")` cuối cùng; nên khi `sentence.clear()` xen vào giữa đòi `&mut sentence`, Borrow Checker báo lỗi **ngay tại dòng `clear()`** vì chính thao tác đòi quyền sửa đó xung đột với lượt mượn đọc đang còn sống.
+  - `String`: owns a Heap-allocated string, growable (`push`, `push_str`, `clear`).
+  - `&str`: read-only _string slice_. Always prefer `s: &str` for read-only string parameters because it accepts `&String` (via _Deref coercion_), string literals `"abc"`, and slices `&s[0..3]`.
+  - Only use `&mut String` when the function needs to modify the original string's length/content, and return `String` when creating a new string.
+- **Same for arrays/Vec:** use `&[T]` (e.g., `nums: &[i32]`) instead of `&Vec<i32>` so it accepts arrays `[i32; N]`, `Vec<i32>`, and slices `&arr[1..3]`.
+- **UTF-8 Warning:** Slicing `&s[start..end]` slices by **bytes**; slicing in the middle of an accented character or emoji will panic! Use `char_indices()` or `.find(...)` to get safe byte offsets.
+- **Trailing expression vs early `return`:** Only use an expression (no `return`, no `;`) on the final line returning from a block/function; when exiting early inside a `for` / `loop`, **you must use `return ...;`**.
+- **Understanding the `clear()` + slice error:** `word` borrows `&sentence` until the final `println!("{word}")`; so when `sentence.clear()` intervenes and requests `&mut sentence`, the Borrow Checker flags an error **right on the `clear()` line** because that mutation request conflicts with the still-active read borrow.
 
 ---
 
-### Bài 3: Struct, Enum, Option/Result & Pattern Matching
+### Lesson 3: Struct, Enum, Option/Result & Pattern Matching
 
-#### 1. `struct` & `impl` (Tách dữ liệu khỏi hành vi)
+#### 1. `struct` & `impl` (Separating Data from Behavior)
 
-- Rust **không có `class` và không có kế thừa `extends`**: `struct` chỉ khai báo trường dữ liệu (fields), còn `impl TenStruct { ... }` chứa hàm/method gắn với struct đó.
-- **`#[derive(Debug)]`:** gắn trên `struct` để in nhanh khi debug bằng `{:?}` hoặc `{:#?}` (pretty-print).
-- **3 kiểu viết tắt quen thuộc:**
-  - Field init shorthand: `Task { title, done: false }` (giống `{ title }` trong JS).
-  - Struct update: `Task { done: true, ..task }` (giống `{ ...task, done: true }` — **cẩn thận:** các trường không phải `Copy` như `String` sẽ bị **Move** sang struct mới!).
-  - Nên dùng `String` (thay vì `&str`) trong `struct` để struct tự sở hữu dữ liệu, tránh phải khai báo lifetime phức tạp.
-- **Hàm & Method trong `impl`:**
-  - **Associated function** (không có `self`): giống `static` method/factory trong Java, gọi qua `::` (ví dụ `Task::new(...)` trả về `Self`).
-  - **Method** (có `self` ở tham số đầu, gọi qua `.`):
-    - `&self`: mượn đọc (phổ biến nhất).
-    - `&mut self`: mượn sửa (biến gốc phải là `let mut`).
-    - `self`: **Move** luôn quyền sở hữu vào method (gọi xong biến cũ biến mất).
-- **Partial Move trong `struct`:** Rust theo dõi Ownership tới **từng field riêng lẻ**. Khi dùng `..u1`, các field là `Copy` (như `u8`) vẫn dùng lại được ở `u1`, còn field không `Copy` (như `String`) bị Move sang `u2` làm `u1` rơi vào trạng thái _partially moved_ (không dùng lại được cả `u1` hay field đã Move).
-- **Các dạng `struct` khác:** Tuple struct `struct Color(u8, u8, u8);` (đặt tên riêng cho bộ giá trị để tránh truyền nhầm) và Unit-like struct `struct Marker;` (0 bytes).
+- Rust **has no `class` and no `extends` inheritance**: `struct` only declares data fields, while `impl StructName { ... }` holds functions/methods attached to that struct.
+- **`#[derive(Debug)]`:** placed above a `struct` for quick debug printing with `{:?}` or `{:#?}` (pretty-print).
+- **3 familiar shorthand forms:**
+  - Field init shorthand: `Task { title, done: false }` (like `{ title }` in JS).
+  - Struct update: `Task { done: true, ..task }` (like `{ ...task, done: true }` — **be careful:** non-`Copy` fields like `String` will be **Moved** to the new struct!).
+  - Prefer `String` (over `&str`) inside `struct` definitions so the struct owns its data, avoiding complex lifetime annotations.
+- **Functions & Methods in `impl`:**
+  - **Associated function** (no `self`): like a `static` method/factory in Java, called with `::` (e.g., `Task::new(...)` returning `Self`).
+  - **Method** (has `self` as its first parameter, called with `.`):
+    - `&self`: read-only borrow (most common).
+    - `&mut self`: mutable borrow (original variable must be `let mut`).
+    - `self`: **Moves** ownership into the method (the old variable disappears after the call).
+- **Partial Move in a `struct`:** Rust tracks Ownership down to **each individual field**. When using `..u1`, `Copy` fields (like `u8`) remain usable on `u1`, whereas non-`Copy` fields (like `String`) are Moved to `u2`, leaving `u1` _partially moved_ (neither `u1` as a whole nor the Moved field can be used again).
+- **Other `struct` forms:** Tuple struct `struct Color(u8, u8, u8);` (gives a distinct type name to a tuple to avoid mix-ups) and Unit-like struct `struct Marker;` (0 bytes).
 
-#### 2. `enum` mang dữ liệu & Pattern Matching (`match`, `if let`, `let ... else`)
+#### 2. `enum` Carrying Data & Pattern Matching (`match`, `if let`, `let ... else`)
 
-- **`enum` trong Rust ≈ Discriminated Union của TypeScript** (tích hợp sẵn, không cần field `type` thủ công). Một `enum` có thể chứa hỗn hợp 3 loại variant:
+- **`enum` in Rust ≈ TypeScript Discriminated Union** (built right in, no manual `type` tag field needed). An `enum` can mix all 3 variant kinds:
   - Unit variant: `Quit`
   - Tuple variant: `Write(String)`, `ChangeColor(u8, u8, u8)`
   - Struct variant: `Move { x: i32, y: i32 }`
-- `enum` cũng viết được `impl TenEnum { ... }` với `&self`, `&mut self`, `self` giống hệt `struct`.
-- **`match` (nâng cấp vượt bậc của `switch`):**
-  - **Không fall-through** (không cần `break`), **bắt buộc bao phủ hết 100% variant** (Exhaustive — thiếu nhánh là lỗi compile), và **là một expression** trả về giá trị.
-  - **Nhánh mặc định:** dùng `other => ...` (có lấy giá trị) hoặc `_ => ...` (bỏ qua, không Move giá trị). Có thể gộp nhánh `1 | 2 => ...`, range `1..=5 => ...`, hoặc kèm điều kiện `if` (_match guard_).
-  - **Bẫy Ownership khi `match`:** `match msg` sẽ Move field bên trong ra ngoài; muốn chỉ đọc phải `match &msg` (biến bóc ra tự thành `&...` nhờ _Match Ergonomics_), muốn sửa dùng `match &mut msg`.
-- **`if let`:** Dùng khi chỉ quan tâm đúng 1 khuôn (thay cho `match` kèm `_ => ()`). Cú pháp: `if let Pattern = value { ... }` (khuôn bên trái, giá trị bên phải).
-- **`let ... else`:** Thoát sớm cực gọn — nếu khớp thì mở biến ra dùng ngay ở scope ngoài, không khớp thì nhánh `else` bắt buộc `return` / `break` / `continue` / `panic!`.
-- **Vì sao bóc `&TaskStatus` lại ra `&String` (chứ không phải `&str`)?** Vì variant `Blocked(String)` chứa `String` bên trong nên khi mượn nguyên enum (`&TaskStatus`), giá trị bóc ra giữ nguyên gốc là `&String` (chỉ khi truyền `&String` vào hàm nhận `&str` mới tự chuyển sang `&str`).
-- **Đổi sang variant khác trong method `&mut self`:** dùng `*self = Self::VariantMoi { ... };` (giải tham chiếu `self` để ghi đè nguyên giá trị enum). Tương tự, khi sửa field số bên trong nhánh `match &mut self` cũng dùng `*field = ...;`.
+- `enum` can also have `impl EnumName { ... }` with `&self`, `&mut self`, `self` just like `struct`.
+- **`match` (a massive upgrade over `switch`):**
+  - **No fall-through** (no `break` needed), **must cover 100% of variants** (Exhaustive — missing a branch is a compile error), and **is an expression** returning a value.
+  - **Default branch:** use `other => ...` (binds the value) or `_ => ...` (ignores it without Moving the value). You can combine branches `1 | 2 => ...`, use ranges `1..=5 => ...`, or add `if` conditions (_match guards_).
+  - **Ownership trap in `match`:** `match msg` Moves inner fields out; to read only, use `match &msg` (extracted bindings automatically become `&...` via _Match Ergonomics_); to mutate, use `match &mut msg`.
+- **`if let`:** Used when you only care about a single pattern (replaces `match` with `_ => ()`). Syntax: `if let Pattern = value { ... }` (pattern on the left, value on the right).
+- **`let ... else`:** Super concise early return — if it matches, the bound variables are available directly in the outer scope; otherwise, the `else` branch must diverge (`return` / `break` / `continue` / `panic!`).
+- **Why does matching `&TaskStatus` yield `&String` (instead of `&str`)?** Because `Blocked(String)` holds a `String` inside, borrowing the enum (`&TaskStatus`) preserves the original inner type as `&String` (it only coerces to `&str` when passed into a function expecting `&str`).
+- **Switching to another variant inside an `&mut self` method:** use `*self = Self::NewVariant { ... };` (dereference `self` to overwrite the entire enum value). Similarly, when modifying numeric fields inside a `match &mut self` arm, use `*field = ...;`.
 
-#### 3. `Option<T>` — Thay thế hoàn toàn `null` / `undefined`
+#### 3. `Option<T>` — Completely Replacing `null` / `undefined`
 
-- Rust **không có `null` hay `undefined`**. Mọi giá trị có thể vắng mặt được gói trong `enum Option<T> { Some(T), None }` (đã nạp sẵn, gõ thẳng `Some(...)` và `None`).
-- `Option<T>` và `T` là **hai kiểu khác nhau** → compiler ép bạn phải mở hộp kiểm tra `None` trước khi xài giá trị, dứt điểm hoàn toàn lỗi `NullPointerException` / `Cannot read properties of undefined`.
-- **Các cách xử lý `Option<T>` hay dùng nhất:**
-  - `match opt { Some(v) => ..., None => ... }`: xử lý đủ 2 nhánh.
-  - `if let Some(v) = opt { ... }` hoặc `let Some(v) = opt else { return; };`: chỉ quan tâm khi có giá trị hoặc thoát sớm.
-  - `.unwrap_or(default)` / `.unwrap_or_else(|| ...)`: lấy giá trị dự phòng nếu là `None` (tương đương toán tử `??` trong JS/TS).
-  - `.as_ref()`: chuyển `Option<String>` → `Option<&String>` để mượn đọc mà không Move dữ liệu bên trong.
-  - `.unwrap()` / `.expect("msg")`: ép mở hộp, gặp `None` sẽ **panic** (chỉ dùng trong test/ví dụ hoặc khi chắc chắn 100% không bao giờ `None`).
+- Rust **has no `null` or `undefined`**. Every potentially absent value is wrapped in `enum Option<T> { Some(T), None }` (in the prelude, so you write `Some(...)` and `None` directly).
+- `Option<T>` and `T` are **two distinct types** → the compiler forces you to unwrap and check for `None` before using the value, eliminating `NullPointerException` / `Cannot read properties of undefined` forever.
+- **Most common ways to handle `Option<T>`:**
+  - `match opt { Some(v) => ..., None => ... }`: handle both branches.
+  - `if let Some(v) = opt { ... }` or `let Some(v) = opt else { return; };`: handle only the present case or exit early.
+  - `.unwrap_or(default)` / `.unwrap_or_else(|| ...)`: provide a fallback value if `None` (equivalent to `??` in JS/TS).
+  - `.as_ref()`: converts `Option<String>` → `Option<&String>` to borrow read-only without Moving inner data.
+  - `.unwrap()` / `.expect("msg")`: force-unwrap, **panics** on `None` (only use in tests/examples or when 100% certain it can never be `None`).
 
-#### 4. `Result<T, E>` — Thay thế `try / catch` & Exception
+#### 4. `Result<T, E>` — Replacing `try / catch` & Exceptions
 
-- Rust **không có `try / catch` và không `throw` exception**. Thao tác có thể thất bại sẽ trả về `enum Result<T, E> { Ok(T), Err(E) }` (`Ok` và `Err` đã nạp sẵn mặc định).
-- Nhìn chữ ký hàm (ví dụ `Result<u8, String>` hay `Result<(), String>`) biết ngay hàm có thể lỗi và lỗi mang thông tin gì; compiler bắt buộc xử lý `Result`.
-- **Phân biệt `Option` vs `Result`:** `Option<T>` dùng khi "không có" là bình thường (tìm không thấy); `Result<T, E>` dùng khi thao tác thất bại và cần biết **lý do lỗi `E`**.
-- **Cách xử lý `Result<T, E>`:**
-  - `match`, `if let Ok(v) = ...`, `let Ok(v) = ... else { return Err(...); }`: giống `Option`.
-  - `.unwrap_or(default)` / `.unwrap_or_else(|err| ...)`: lấy giá trị mặc định (nên dùng `unwrap_or_else` để log lỗi `err`).
-  - `.expect("lý do")` / `.unwrap()`: panic nếu gặp `Err` (ưu tiên `expect` hơn `unwrap` vì có lời nhắn rõ ràng khi crash).
-  - **Toán tử `?`:** Trong hàm cũng trả về `Result` (hoặc `Option`), đặt `?` cuối biểu thức (`let pct = parse_progress(s)?;`) sẽ tự mở hộp `Ok(v)` hoặc `return Err(e)` ngay lập tức nếu gặp lỗi.
-- **Chuyển đổi qua lại:** `Option::ok_or(err)` biến `Option<T>` → `Result<T, E>`; `Result::ok()` biến `Result<T, E>` → `Option<T>` (bỏ chi tiết lỗi).
-- **Disjoint Field Borrowing (mượn tách field):** Nếu gọi qua method trung gian `self.find_drink(id)` trả về `&mut DrinkSlot`, compiler khóa **toàn bộ `self`** theo chữ ký method. Nhưng nếu mượn trực tiếp field `self.slots.iter_mut().find(...)` ngay trong hàm, Rust hiểu bạn chỉ khóa `self.slots` và vẫn cho đọc/sửa các field độc lập như `self.balance`, `self.revenue` bình thường.
+- Rust **has no `try / catch` and no `throw` exceptions**. Fallible operations return `enum Result<T, E> { Ok(T), Err(E) }` (`Ok` and `Err` are in the prelude).
+- Just looking at the function signature (e.g., `Result<u8, String>` or `Result<(), String>`) tells you immediately that it can fail and what error info it carries; the compiler forces you to handle `Result`.
+- **`Option` vs `Result`:** `Option<T>` is for when "nothing found" is normal; `Result<T, E>` is for when an operation fails and you need to know the **error reason `E`**.
+- **Ways to handle `Result<T, E>`:**
+  - `match`, `if let Ok(v) = ...`, `let Ok(v) = ... else { return Err(...); }`: same as `Option`.
+  - `.unwrap_or(default)` / `.unwrap_or_else(|err| ...)`: fallback value (prefer `unwrap_or_else` to log `err`).
+  - `.expect("reason")` / `.unwrap()`: panics on `Err` (prefer `expect` over `unwrap` for a clear crash message).
+  - **The `?` operator:** Inside a function that also returns `Result` (or `Option`), placing `?` at the end of an expression (`let pct = parse_progress(s)?;`) unwraps `Ok(v)` or immediately returns `Err(e)` if it fails.
+- **Converting back and forth:** `Option::ok_or(err)` turns `Option<T>` → `Result<T, E>`; `Result::ok()` turns `Result<T, E>` → `Option<T>` (discarding error details).
+- **Disjoint Field Borrowing:** Calling an intermediate method `self.find_drink(id)` returning `&mut DrinkSlot` locks the **entire `self`** due to the method signature. Borrowing the field directly inline (`self.slots.iter_mut().find(...)`) lets Rust see you only locked `self.slots`, allowing you to freely read/mutate independent fields like `self.balance` or `self.revenue`.
 
 ---
 
-### Bài 4: Collections, Iterators, Test & Error Handling
+### Lesson 4: Collections, Iterators, Tests & Error Handling
 
-#### 1. `Vec<T>` (Mảng động trên Heap)
+#### 1. `Vec<T>` (Dynamic Heap Array)
 
-- Tạo: `Vec::new()`, `Vec::with_capacity(n)`, hoặc `vec![1, 2, 3]`.
-- Thao tác: `.push(x)`, `.pop() -> Option<T>`, `.remove(idx) -> T`, `.len()`, `.is_empty()`. Hàm chỉ đọc nhận slice `&[T]`.
-- **Đọc phần tử:** `&v[i]` sẽ **panic** nếu out-of-bounds; `v.get(i)` trả về **`Option<&T>`** (an toàn tuyệt đối).
-- **2 bẫy Ownership:**
-  - Không Move được phần tử không `Copy` (như `String`) ra bằng `let s = v[0];` (phải mượn `&v[0]` hoặc lấy ra bằng `.remove(0)` / `.pop()`).
-  - Không thể vừa giữ `&v[0]` vừa gọi `v.push(...)` (vì `push` có thể cấp phát lại Heap khiến tham chiếu cũ trỏ vào rác).
-- **3 kiểu duyệt `for`:** `&v` (`&T`), `&mut v` (`&mut T`, sửa bằng `*x = ...`), `v` (Move toàn bộ `v`).
+- Creation: `Vec::new()`, `Vec::with_capacity(n)`, or `vec![1, 2, 3]`.
+- Operations: `.push(x)`, `.pop() -> Option<T>`, `.remove(idx) -> T`, `.len()`, `.is_empty()`. Read-only functions should accept slice `&[T]`.
+- **Reading elements:** `&v[i]` **panics** if out of bounds; `v.get(i)` returns **`Option<&T>`** (100% safe).
+- **2 Ownership traps:**
+  - You cannot Move a non-`Copy` element (like `String`) out via `let s = v[0];` (borrow `&v[0]` or extract via `.remove(0)` / `.pop()`).
+  - You cannot hold `&v[0]` and call `v.push(...)` at the same time (because `push` may reallocate the Heap buffer, leaving the old reference dangling).
+- **3 `for` iteration modes:** `&v` (`&T`), `&mut v` (`&mut T`, mutate via `*x = ...`), `v` (Moves the entire `v`).
 
 #### 2. `HashMap<K, V>` (`use std::collections::HashMap;`)
 
-- `insert(k, v)` **Move** `k` và `v` nếu không phải `Copy`. Đọc bằng `.get(&k) -> Option<&V>` (với key `String` truyền thẳng `&str` tra được). Với value kiểu `Copy` có thể dùng `.get(k).copied().unwrap_or(0)`.
-- **Không đảm bảo thứ tự** khi duyệt `for (k, v) in &map`.
-- **Entry API (tra bảng băm 1 lần):**
-  - `map.entry(key).or_insert(default)` trả về `&mut V` — nếu chưa có key thì chèn `default`, rồi sửa trực tiếp qua `*count += 1;`.
-  - Có thể chain `.and_modify(|val| ...).or_insert(init)` để cập nhật khi đã có key hoặc chèn giá trị khởi tạo khi chưa có.
-- **Làm key cho `HashMap`:** Kiểu làm key bắt buộc phải có `#[derive(Hash, PartialEq, Eq)]`. Nếu thêm `Clone, Copy` (như enum đơn giản), ta ném thẳng `key` vào `.entry(key)` mà không sợ bị Move mất biến gốc.
-- **Mental Model để không lú giữa các hàm Collections:**
-  - Tên có `get`, `as_...`: **chỉ mượn** (`&T` hoặc `Option<&T>`), dữ liệu gốc còn nguyên.
-  - Tên có `remove`, `pop`, `into_...`: **lấy đứt (Move)** (`T` hoặc `Option<T>`), rút phần tử ra khỏi collection.
-  - Ngoặc vuông `v[i]`: có thể **panic**; các hàm `.get()`, `.pop()`: **an toàn** (trả `Option`).
-  - `.copied()`: biến `Option<&T>` → `Option<T>` (dùng khi `T` là số/kiểu `Copy`, bỏ con trỏ cho gọn); `.cloned()`: biến `Option<&T>` → `Option<T>` (sao chép Heap khi `T` là `String`).
+- `insert(k, v)` **Moves** `k` and `v` if they are not `Copy`. Read via `.get(&k) -> Option<&V>` (for `String` keys, you can pass `&str` directly). For `Copy` values, you can write `.get(k).copied().unwrap_or(0)`.
+- **Order is not guaranteed** when iterating with `for (k, v) in &map`.
+- **Entry API (single hash lookup):**
+  - `map.entry(key).or_insert(default)` returns `&mut V` — inserts `default` if the key is missing, then lets you mutate directly via `*count += 1;`.
+  - You can chain `.and_modify(|val| ...).or_insert(init)` to update an existing key or insert an initial value when missing.
+- **Using custom types as `HashMap` keys:** Key types must derive `#[derive(Hash, PartialEq, Eq)]`. Adding `Clone, Copy` (e.g., for simple enums) lets you pass `key` straight into `.entry(key)` without Moving the original variable.
+- **Mental Model to avoid confusion across Collection methods:**
+  - Names with `get`, `as_...`: **borrow only** (`&T` or `Option<&T>`), original data stays intact.
+  - Names with `remove`, `pop`, `into_...`: **take ownership / Move** (`T` or `Option<T>`), extracting elements out of the collection.
+  - Square brackets `v[i]`: can **panic**; `.get()`, `.pop()`: **safe** (return `Option`).
+  - `.copied()`: turns `Option<&T>` → `Option<T>` (for `Copy` types like numbers, drops the reference cleanly); `.cloned()`: turns `Option<&T>` → `Option<T>` (clones Heap data when `T` is `String`).
 
-#### 3. Closures & Iterators (Tư duy Functional & Zero-Cost Abstraction)
+#### 3. Closures & Iterators (Functional Mindset & Zero-Cost Abstraction)
 
-- **Closure:** Hàm ẩn danh (anonymous function), cú pháp `|x| x * 2` (tương đương `(x) => x * 2` trong JS). Nếu nhiều tham số: `|a, b| a + b`. Nếu nhiều dòng: `|x| { let y = x + 1; y * 2 }`.
-- **Iterator trong Rust là "Lazy" (Lười biếng):** Gọi `.map()`, `.filter()` chỉ tạo ra pipeline định nghĩa cách xử lý chứ **chưa chạy ngay**, không sinh mảng trung gian tốn RAM như JS. Chỉ khi gọi các hàm tiêu thụ (_consuming adapter_ như `.collect()`, `.sum()`, `.count()`, `.find()`) dữ liệu mới được kéo qua pipeline.
-- **Bộ 3 Iterator theo Ownership:**
-  - `v.iter()` $\to$ duyệt mượn đọc `&T` (mảng gốc giữ nguyên).
-  - `v.iter_mut()` $\to$ duyệt mượn sửa `&mut T` (sửa tại chỗ từng phần tử qua `*item = ...`).
-  - `v.into_iter()` $\to$ duyệt lấy đứt `T` (Move — `v` gốc bị tiêu thụ, không dùng lại được).
-- **Vì sao `.filter()` lại có `&&`?** Vì `filter` chỉ mượn để kiểm tra điều kiện chứ không tiêu thụ phần tử, nên closure của nó luôn nhận thêm một lớp tham chiếu `&Item`. Khi lọc xong, `filter` nhả lại `Item` gốc nguyên vẹn (ví dụ từ `&Order` sang `map` vẫn chỉ là `&Order`).
-- **Các adapter phổ biến:**
-  - `.map(|x| ...)`: biến đổi từng phần tử.
-  - `.filter(|item| ...)`: lọc theo điều kiện (nhận `&item`, trả về `bool`).
-  - `.find(|item| ...)`: tìm phần tử đầu tiên thỏa mãn, trả về `Option<&T>` (dừng ngay khi thấy).
-  - `.sum()`: tính tổng (yêu cầu kiểu phải cộng được).
-  - `.any(|item| ...)` / `.all(|item| ...)`: kiểm tra có ít nhất 1 / tất cả phần tử thỏa mãn (trả về `bool`).
-  - `.flat_map(|x| ...)`: vừa map vừa làm phẳng (flatten) các collection lồng nhau.
-- **`.collect()` & Kỹ thuật Turbofish `::<...>`:**
-  - Gom về `Vec<&str>` không tốn clone: `.map(|item| item.name.as_str()).collect::<Vec<&str>>()`.
-- **Thứ tự của `HashMap`:** Rust dùng thuật toán băm SipHash với random seed (`RandomState`) độc lập cho mỗi instance để chống tấn công HashDoS. Do đó hai `HashMap` chứa cùng phần tử có thể in ra thứ tự khác nhau; muốn giữ thứ tự chèn dùng `indexmap`, muốn sắp xếp dùng `BTreeMap`.
+- **Closure:** Anonymous function, syntax `|x| x * 2` (equivalent to `(x) => x * 2` in JS). Multiple params: `|a, b| a + b`. Multi-line: `|x| { let y = x + 1; y * 2 }`.
+- **Iterators in Rust are "Lazy":** Calling `.map()`, `.filter()` only constructs a processing pipeline and **does not execute immediately**, avoiding intermediate array allocations in RAM like JS. Only when calling a _consuming adapter_ (`.collect()`, `.sum()`, `.count()`, `.find()`) is data pulled through the pipeline.
+- **The 3 Iterators by Ownership:**
+  - `v.iter()` $\to$ read-only borrow `&T` (original collection preserved).
+  - `v.iter_mut()` $\to$ mutable borrow `&mut T` (mutates each item in place via `*item = ...`).
+  - `v.into_iter()` $\to$ takes ownership `T` (Move — original `v` is consumed and unavailable afterward).
+- **Why does `.filter()` have `&&`?** Because `filter` only borrows to test the predicate rather than consuming elements, its closure always receives an extra reference layer `&Item`. Once filtered, `filter` yields the original `Item` unchanged (e.g., `&Order` stays `&Order` when passed to `map`).
+- **Common adapters:**
+  - `.map(|x| ...)`: transforms each element.
+  - `.filter(|item| ...)`: filters by predicate (receives `&item`, returns `bool`).
+  - `.find(|item| ...)`: finds the first matching item, returning `Option<&T>` (short-circuits immediately).
+  - `.sum()`: computes sum (requires an addable type).
+  - `.any(|item| ...)` / `.all(|item| ...)`: checks if at least one / all elements match (returns `bool`).
+  - `.flat_map(|x| ...)`: maps and flattens nested collections in one pass.
+- **`.collect()` & Turbofish `::<...>`:**
+  - Collect into `Vec<&str>` with zero clones: `.map(|item| item.name.as_str()).collect::<Vec<&str>>()`.
+- **`HashMap` ordering:** Rust uses SipHash with an independent random seed (`RandomState`) per instance to prevent HashDoS attacks. Thus two `HashMap`s with identical items may print in different orders; use `indexmap` to preserve insertion order, or `BTreeMap` for sorted keys.
 
-#### 4. Xử lý lỗi chuẩn mực: Custom Error Enum & Toán tử `?`
+#### 4. Idiomatic Error Handling: Custom Error Enum & `?` Operator
 
-- **Không lạm dụng `Result<T, String>` hay `.unwrap()`:** Chuỗi String không thể so khớp lỗi bằng `match` một cách an toàn. Hãy định nghĩa một `enum` chứa các variant lỗi cụ thể (kèm dữ liệu chi tiết).
-- **Toán tử `?` (Try Operator):**
-  - Đặt sau biểu thức trả về `Result`: nếu là `Ok(v)` thì mở hộp lấy `v`; nếu là `Err(e)` thì tự động **`return Err(e.into());`** thoát sớm khỏi hàm cha.
-  - Tương tự với `Option`: `let v = opt?;` nếu `None` sẽ `return None;`.
-  - Điều kiện: Hàm cha phải có kiểu trả về cùng là `Result` (hoặc cùng là `Option`).
-- **Các hàm chuyển đổi lỗi "bỏ túi":**
-  - `Option` $\to$ `Result`: `.ok_or(err)` hoặc `.ok_or_else(|| err)` (dùng closure tiết kiệm RAM khi tạo lỗi).
-  - Đổi kiểu lỗi: `.map_err(|e| MyError::From(e))?`.
-  - `Result` $\to$ `Option`: `.ok()` (biến `Ok(v)` $\to$ `Some(v)`, `Err` $\to$ `None`).
-- **Expression cuối hàm không cần `?`:** Nếu hàm gọi ở dòng cuối cùng đã trả về đúng kiểu `Result` mà hàm cha yêu cầu, không cần `?` mà để nguyên expression không có dấu `;` để trả thẳng về.
+- **Don't overuse `Result<T, String>` or `.unwrap()`:** Plain `String` errors cannot be safely matched with `match`. Define an `enum` containing specific error variants (with structured context data).
+- **The `?` (Try) Operator:**
+  - Placed after an expression returning `Result`: if `Ok(v)`, extracts `v`; if `Err(e)`, automatically executes **`return Err(e.into());`** to exit the parent function early.
+  - Same for `Option`: `let v = opt?;` executes `return None;` if `None`.
+  - Requirement: The enclosing function must return a compatible `Result` (or `Option`).
+- **"Pocket" error conversion methods:**
+  - `Option` $\to$ `Result`: `.ok_or(err)` or `.ok_or_else(|| err)` (closure saves RAM when constructing errors lazily).
+  - Map error type: `.map_err(|e| MyError::From(e))?`.
+  - `Result` $\to$ `Option`: `.ok()` (turns `Ok(v)` $\to$ `Some(v)`, `Err` $\to$ `None`).
+- **No `?` needed on the final expression:** If the last call already returns the exact `Result` type required by the parent function, omit `?` and omit `;` to return it directly.
 
-#### 5. Tổ chức Module (`mod`, `pub`, `use`) & Unit Test (`cargo test`)
+#### 5. Module Organization (`mod`, `pub`, `use`) & Unit Tests (`cargo test`)
 
-- **Tư duy Module:** File system trong Rust không tự động import như JS. Mọi file phải được "khai sinh" bằng `mod ten_file;` từ `main.rs` (hoặc module cha).
-- **Tầm nhìn (Visibility):** Mặc định mọi thứ là **private**. Thêm `pub` để công khai; `pub(crate)` để dùng nội bộ trong project.
-- **Unit Test tích hợp sẵn (Zero-dependency):**
-  - Không cần cài thêm thư viện test bên ngoài như Jest/Vitest. Gõ `cargo test` là chạy.
-  - Test nằm ngay cuối file nguồn trong block:
+- **Module mindset:** The filesystem in Rust does not auto-import like JS. Every file must be registered via `mod file_name;` from `main.rs` (or a parent module).
+- **Visibility:** Everything is **private** by default. Add `pub` to expose publicly; `pub(crate)` for project-internal visibility.
+- **Built-in Unit Testing (Zero-dependency):**
+  - No need to install external test frameworks like Jest/Vitest. Just run `cargo test`.
+  - Tests live right at the bottom of source files in a block:
 
     ```rust
     #[cfg(test)]
     mod tests {
-        use super::*; // Kéo toàn bộ hàm/struct cha vào (kể cả hàm private!)
+        use super::*; // Imports all parent functions/structs (even private ones!)
 
         #[test]
-        fn test_phep_tinh() {
+        fn test_arithmetic() {
             assert_eq!(2 + 2, 4);
         }
     }
     ```
 
-  - `#[cfg(test)]`: Chỉ biên dịch khi chạy `cargo test`, bản build chính thức `cargo build --release` sẽ tự động loại bỏ sạch sẽ, không tốn 1 byte RAM nào.
-  - Macro kiểm tra: `assert!(cond)`, `assert_eq!(left, right)`, `assert_ne!(left, right)`.
-  - Hàm test có thể trả về `Result<(), E>` để dùng toán tử `?` mượt mà bên trong test.
+  - `#[cfg(test)]`: Only compiled during `cargo test`; release builds (`cargo build --release`) strip it out completely with zero bytes of overhead.
+  - Assertion macros: `assert!(cond)`, `assert_eq!(left, right)`, `assert_ne!(left, right)`.
+  - Test functions can return `Result<(), E>` so you can use `?` smoothly inside tests.
 
 ---
 
-### Bài 5: Traits, Generics & Lập trình Đa hình (Polymorphism)
+### Lesson 5: Traits, Generics & Polymorphism
 
-#### 1. Traits & Cú pháp `impl Trait for Type` (So sánh TS Interface & Java)
+#### 1. Traits & `impl Trait for Type` Syntax (Compared to TS Interface & Java)
 
-- **Trait là gì?** Định nghĩa một bộ "hợp đồng hành vi" (contract). Giống `interface` trong TS/Java nhưng tách rời hoàn toàn khỏi định nghĩa dữ liệu `struct`.
-- **Cú pháp:**
+- **What is a Trait?** Defines a "behavioral contract". Similar to `interface` in TS/Java, but completely decoupled from `struct` data definitions.
+- **Syntax:**
 
   ```rust
   trait Summary {
       fn summarize(&self) -> String;
-      // Default method (không bắt buộc struct phải ghi đè):
+      // Default method (structs aren't forced to override):
       fn preview(&self) -> String {
           format!("Preview: {}", self.summarize())
       }
@@ -284,20 +286,20 @@ Gõ code (nhìn gợi ý/báo đỏ từ `rust-analyzer`) → Lưu (`Ctrl + S` t
   }
   ```
 
-- **Orphan Rule (Quy tắc con cừu mồ côi):** Ta chỉ được `impl Trait for Type` khi ít nhất `Trait` hoặc `Type` nằm trong crate của mình (ngăn ngừa xung đột / monkey-patching). Nhưng ta hoàn toàn có thể `impl MyTrait for String` hoặc `impl MyTrait for i32`!
-- **`#[derive(...)]`:** Tự động sinh code cài đặt cho các trait chuẩn phổ biến (`Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`, `Default`).
+- **Orphan Rule:** You can only `impl Trait for Type` when at least either `Trait` or `Type` belongs to your own crate (preventing conflicts / monkey-patching). However, you are totally free to `impl MyTrait for String` or `impl MyTrait for i32`!
+- **`#[derive(...)]`:** Automatically generates implementations for common standard traits (`Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`, `Default`).
 - **`Display` vs `Debug`:**
-  - `Debug` (`{:?}`): Dành cho lập trình viên soi ruột object, dùng `#[derive(Debug)]`.
-  - `Display` (`{}`): Dành cho người dùng cuối đọc. **Không thể derive**, bắt buộc phải `impl std::fmt::Display for MyType`. Khi đã `impl Display`, struct tự động được tặng kèm method `.to_string()`.
-- **`From` và `Into`:** Trait chuyển đổi kiểu dữ liệu an toàn. Nếu cài đặt `impl From<A> for B` thì Rust tự động sinh ngược lại `Into<B> for A`. (Toán tử `?` dùng `From`/`Into` để chuyển đổi error types ngầm định).
+  - `Debug` (`{:?}`): For developers inspecting internals; use `#[derive(Debug)]`.
+  - `Display` (`{}`): For end-user output. **Cannot be derived** — you must write `impl std::fmt::Display for MyType`. Implementing `Display` automatically gives your struct `.to_string()`.
+- **`From` and `Into`:** Safe type conversion traits. Implementing `impl From<A> for B` causes Rust to automatically provide `Into<B> for A`. (The `?` operator uses `From`/`Into` to convert error types implicitly).
 
-#### 2. Generics `<T>` & Trait Bounds (Ràng buộc năng lực)
+#### 2. Generics `<T>` & Trait Bounds (Capability Constraints)
 
-- **Monomorphization (Đơn hình hóa):** Rust biên dịch Generic thành các hàm mã máy riêng biệt cho từng kiểu cụ thể lúc compile $\to$ **Zero-cost abstraction**, tốc độ chạy nhanh như C, không bị _Type Erasure_ hay boxing chậm chạp như Java.
-- **Trait Bounds:** Vì compiler không cho phép thao tác tùy tiện trên `<T>`, ta phải ràng buộc `T` phải có các năng lực (traits) cần thiết:
-  - Cú pháp `impl Trait`: `fn show(item: &impl Display)` (gọn, trực quan).
-  - Cú pháp `<T: Trait>`: `fn cmp<T: PartialEq>(a: &T, b: &T)` (ép `a` và `b` phải cùng kiểu).
-  - Cú pháp `where`: Khi có nhiều trait kết hợp (`+`) hoặc nhiều kiểu generic, đưa xuống cuối cho code trong sáng:
+- **Monomorphization:** Rust compiles Generics into specialized machine code for each concrete type at compile time $\to$ **Zero-cost abstraction**, running as fast as C without Java's _Type Erasure_ or boxing overhead.
+- **Trait Bounds:** Because the compiler won't allow arbitrary operations on `<T>`, you constrain `T` with the required capabilities (traits):
+  - `impl Trait` syntax: `fn show(item: &impl Display)` (concise, intuitive).
+  - `<T: Trait>` syntax: `fn cmp<T: PartialEq>(a: &T, b: &T)` (enforces that `a` and `b` are the exact same type).
+  - `where` clause: When combining multiple traits (`+`) or multiple generic params, move bounds to the bottom for clean readability:
     ```rust
     fn process<T, U>(t: &T, u: &U)
     where
@@ -305,43 +307,43 @@ Gõ code (nhìn gợi ý/báo đỏ từ `rust-analyzer`) → Lưu (`Ctrl + S` t
         U: Debug + PartialEq,
     { ... }
     ```
-- **Generic Struct & Conditional Method:** Có thể viết `struct Container<T> { value: T }` và chỉ `impl<T: Display> Container<T>` cấp thêm method riêng cho những kiểu `T` thỏa mãn điều kiện.
+- **Generic Struct & Conditional Methods:** You can define `struct Container<T> { value: T }` and `impl<T: Display> Container<T>` to grant extra methods only to types `T` that satisfy the bound.
 - **Closure Traits (`Fn`, `FnMut`, `FnOnce`):**
-  - Trong Rust, hàm nhận closure làm tham số phải dùng generic kèm trait bound:
-    - `Fn(&T) -> U`: Closure chỉ mượn đọc `&`, gọi nhiều lần an toàn (dùng trong `filter`, `find`).
-    - `FnMut(&mut T) -> U`: Closure có thể mượn sửa `&mut` biến môi trường ngoài, gọi được nhiều lần.
-    - `FnOnce(T) -> U`: Closure Move biến ngoài vào thân hàm, chỉ gọi được **đúng 1 lần** duy nhất.
+  - In Rust, functions taking closures must use generics with trait bounds:
+    - `Fn(&T) -> U`: Closure only borrows read-only `&`, safe to call repeatedly (used in `filter`, `find`).
+    - `FnMut(&mut T) -> U`: Closure can mutably borrow `&mut` captured environment variables, callable multiple times.
+    - `FnOnce(T) -> U`: Closure Moves captured variables into its body, callable **at most once**.
 
 #### 3. Static Dispatch (`impl Trait`) vs Dynamic Dispatch (`Box<dyn Trait>`)
 
-- **Vấn đề kích thước bộ nhớ (Sized):** Rust yêu cầu mọi phần tử trong `Vec<T>` phải có cùng kích thước byte biết trước lúc compile. Các struct khác nhau (`Email`, `Sms`) dù cùng `impl Notification` nhưng có kích thước byte khác nhau nên không thể nhét chung vào `Vec<Notification>`.
-- **Static Dispatch (`impl Trait` hoặc `<T: Trait>`):**
-  - Compiler nhân bản code lúc compile (Monomorphization).
-  - Tốc độ tối đa (zero overhead, inlining), nhưng chỉ nhận **1 kiểu duy nhất** tại mỗi lần gọi.
+- **The Size Requirement (`Sized`):** Rust requires every element in a `Vec<T>` to have the same compile-time known byte size. Different structs (`Email`, `Sms`) implementing `Notification` can have different sizes, so they cannot be put directly into `Vec<Notification>`.
+- **Static Dispatch (`impl Trait` or `<T: Trait>`):**
+  - The compiler duplicates/specializes code at compile time (Monomorphization).
+  - Maximum speed (zero overhead, inlining), but each call site works with **a single concrete type**.
 - **Dynamic Dispatch (`dyn Trait` & `Box<dyn Trait>`):**
-  - Dành cho danh sách chứa **nhiều kiểu khác nhau** cùng cài đặt 1 Trait (Heterogeneous collection).
-  - Vì kích thước không cố định (_Dynamically Sized Type_ - DST), phải bọc sau con trỏ: `&dyn Trait` hoặc `Box<dyn Trait>`.
-  - Con trỏ béo (_Fat pointer_): gồm con trỏ trỏ tới dữ liệu trên Heap + con trỏ trỏ tới bảng ảo (_vtable_) để tìm hàm lúc chạy runtime.
-  - Tương tự như `interface` trong Java/TypeScript hay `virtual` function trong C++.
+  - For collections holding **multiple different concrete types** implementing the same Trait (Heterogeneous collections).
+  - Because size is unknown at compile time (_Dynamically Sized Type_ - DST), it must sit behind a pointer: `&dyn Trait` or `Box<dyn Trait>`.
+  - Uses a _Fat pointer_: one pointer to the Heap data + one pointer to the virtual method table (_vtable_) for runtime lookup.
+  - Analogous to `interface` in Java/TypeScript or `virtual` functions in C++.
 
-#### 4. Thư viện ngoài Serde, File I/O & CLI Args (Hệ sinh thái chuẩn công nghiệp)
+#### 4. External Crates: Serde, File I/O & CLI Args (Industry-Standard Ecosystem)
 
-- **Cài crate ngoài:** `cargo add serde --features derive` và `cargo add serde_json`.
-- **Serde (Serialize / Deserialize):** Gắn `#[derive(Serialize, Deserialize)]` lên struct/enum.
+- **Installing external crates:** `cargo add serde --features derive` and `cargo add serde_json`.
+- **Serde (Serialize / Deserialize):** Annotate structs/enums with `#[derive(Serialize, Deserialize)]`.
   - Object $\to$ JSON String: `serde_json::to_string_pretty(&data) -> Result<String, Error>`
   - JSON String $\to$ Object: `serde_json::from_str::<T>(&content) -> Result<T, Error>`
-- **Đọc / Ghi file ổ cứng (`std::fs`):**
-  - Đọc chuỗi từ file: `std::fs::read_to_string(path) -> Result<String, std::io::Error>`
-  - Ghi chuỗi ra file: `std::fs::write(path, content) -> Result<(), std::io::Error>`
-  - Kiểm tra file tồn tại: `std::path::Path::new(path).exists()`
-- **Đọc tham số dòng lệnh:**
+- **Disk File Read / Write (`std::fs`):**
+  - Read string from file: `std::fs::read_to_string(path) -> Result<String, std::io::Error>`
+  - Write string to file: `std::fs::write(path, content) -> Result<(), std::io::Error>`
+  - Check if file exists: `std::path::Path::new(path).exists()`
+- **Reading Command-Line Arguments:**
   - `let args: Vec<String> = std::env::args().collect();`
-  - `args[0]` là đường dẫn exe, `args[1]` là subcommand (`add`, `list`, `done`...), `args[2]..` là các tham số kèm theo.
-  - Hàm nhận tham chiếu danh sách args nên dùng `args: &[String]` (mượn slice 0 chi phí cấp phát) thay vì cố ép thành `Vec<&str>`.
-- **Phân biệt `let mut x: &T` vs `let x: &mut T`:**
-  - `let task = items.iter_mut().find(...)` trả về `Option<&mut Task>`. Biến `task` ở đây giữ một _tham chiếu có quyền sửa_ (`&mut Task`). Bản thân con trỏ `task` không cần gán lại địa chỉ khác nên KHÔNG cần khai báo `let mut task`, ta vẫn sửa được dữ liệu bên trong `task.done = true;` hoàn toàn hợp lệ!
-- **`Option` và `Result` cũng có method `.map()`:** Giống như `Vec`, `opt.map(|s| s.as_str())` biến `Option<String>` thành `Option<&str>` cực kỳ gọn gàng mà không cần `match` cồng kềnh.
+  - `args[0]` is the executable path, `args[1]` is the subcommand (`add`, `list`, `done`...), `args[2]..` are the accompanying arguments.
+  - Functions accepting an args list should take `args: &[String]` (zero-allocation slice borrow) rather than forcing conversion to `Vec<&str>`.
+- **Distinguishing `let mut x: &T` vs `let x: &mut T`:**
+  - `let task = items.iter_mut().find(...)` returns `Option<&mut Task>`. Here `task` holds a _mutable reference_ (`&mut Task`). Since the reference variable `task` itself does not need to be reassigned to a different address, you do NOT need `let mut task`, yet mutating the inner data via `task.done = true;` is completely valid!
+- **`Option` and `Result` also have `.map()`:** Just like `Vec`, `opt.map(|s| s.as_str())` converts `Option<String>` to `Option<&str>` cleanly without a verbose `match`.
 
 ---
 
-**Tiếp tục học phần nâng cao:** Xem [**Sổ tay ghi chép kiến thức Nâng cao (note-advanced.md)**](./note-advanced.md)
+**Continue to the advanced track:** See [**Advanced Knowledge Notes (note-advanced.md)**](./note-advanced.md)

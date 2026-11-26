@@ -1,99 +1,101 @@
-# Lộ trình học Rust qua thực hành (Interactive Roadmap)
+# Interactive Rust Learning Roadmap
 
-> **Phương pháp:** Học qua **trao đổi + viết code chạy thử ngay**, mỗi khái niệm gắn với tình huống thực tế và thông báo lỗi của compiler. Không đọc sách chay từ đầu đến cuối.  
-> **Nền tảng đối chiếu:** **JavaScript/TypeScript** (mạnh), **Java** (khá), **C** (cơ bản).  
-> **Đồng hành & Hướng dẫn (AI Mentor):** Antigravity (Gemini 3.8 Flash - Google DeepMind)
+> **Language:** English | [Tiếng Việt](./README.vi.md)
 
-Tham khảo các cẩm nang tra cứu:
+> **Method:** Learn through **discussion + immediately writing and running code**, connecting every concept to real-world scenarios and compiler error messages. No reading textbooks cover-to-cover.  
+> **Comparison Background:** **JavaScript/TypeScript** (strong), **Java** (fair), **C** (basic).  
+> **Companion & Guide (AI Mentor):** Antigravity (Gemini 3.8 Flash - Google DeepMind)
 
-- [**Tương quan giữa Rust và JavaScript/TypeScript**](./rust-vs-js-ts.md)
-- [**Hệ thống Kiểu dữ liệu & Tràn số**](./data-types.md)
-- [**Toán tử, Phép tính & So sánh toàn diện**](./operators.md)
-- [**Sổ tay ghi chép kiến thức tổng hợp**](./note.md)
+Reference handbooks:
 
-## Chặng 0: Bộ công cụ Cargo & Môi trường _(Hoàn thành)_
+- [**Rust vs. JavaScript/TypeScript Comparison**](./rust-vs-js-ts.md)
+- [**Data Types & Integer Overflow Guide**](./data-types.md)
+- [**Comprehensive Operators & Expressions Guide**](./operators.md)
+- [**Comprehensive Knowledge Notes**](./note.md)
 
-- [x] Xử lý lỗi Windows `os error 4551` (bật Developer Mode) để chạy được `cargo run`
-- [x] Hiểu cấu trúc project Cargo ([`Cargo.toml`](./Cargo.toml), [`Cargo.lock`](./Cargo.lock), [`src/main.rs`](./src/main.rs), [`.gitignore`](./.gitignore))
-- [x] Nắm quy trình lệnh hàng ngày: `cargo check`, `cargo run`, `cargo fmt`, `cargo clippy` _(riêng `cargo test` sẽ thực hành kỹ ở Chặng 4)_
-- [x] Cài `rust-analyzer` trong VS Code _(sẽ dùng xuyên suốt qua các bài tập)_
+## Stage 0: Cargo Toolchain & Environment _(Completed)_
 
-## Chặng 1: Cú pháp cốt lõi & Tư duy biểu thức (Expression-oriented) _(Hoàn thành)_
+- [x] Resolve Windows `os error 4551` (enable Developer Mode) to run `cargo run`
+- [x] Understand Cargo project structure ([`Cargo.toml`](./Cargo.toml), [`Cargo.lock`](./Cargo.lock), [`src/main.rs`](./src/main.rs), [`.gitignore`](./.gitignore))
+- [x] Master the daily command workflow: `cargo check`, `cargo run`, `cargo fmt`, `cargo clippy` _(`cargo test` will be practiced thoroughly in Stage 4)_
+- [x] Install `rust-analyzer` in VS Code _(used throughout all exercises)_
 
-- [x] Biến bất biến mặc định (`let` vs `let mut`, `const`) _(áp dụng shadowing khi đọc & parse input)_
-- [x] Kiểu dữ liệu cơ bản & tràn số (xem chi tiết tại [`data-types.md`](./data-types.md))
-- [x] Các toán tử, phép tính & so sánh (xem chi tiết tại [`operators.md`](./operators.md))
-- [x] Hàm: statement vs expression (dấu `;` cuối hàm và block `{ }`)
-- [x] Điều khiển luồng: `if` trả về giá trị, `loop`, `while`, `for` với range `1..=10` _(áp dụng `break value;` trong bài tập nhỏ)_
-- [x] **Bài tập kết Chặng 1:** Mini-game Đoán số CLI (gộp `const`, `u32`, `shadowing`, `tuple`, `loop` trả giá trị, `std::io`, `parse`) ([`src/guessing_game.rs`](./src/guessing_game.rs))
+## Stage 1: Core Syntax & Expression-Oriented Thinking _(Completed)_
 
-## Chặng 2: Trái tim của Rust — Ownership, Borrowing & Slices _(Hoàn thành)_
+- [x] Immutable variables by default (`let` vs `let mut`, `const`) _(applying shadowing when reading & parsing input)_
+- [x] Basic data types & integer overflow (see details in [`data-types.md`](./data-types.md))
+- [x] Operators, arithmetic & comparisons (see details in [`operators.md`](./operators.md))
+- [x] Functions: statements vs expressions (trailing `;` in functions and `{ }` blocks)
+- [x] Control flow: `if` returning values, `loop`, `while`, `for` with range `1..=10` _(applying `break value;` in mini-exercises)_
+- [x] **Stage 1 Capstone Exercise:** CLI Number Guessing Mini-Game (combining `const`, `u32`, `shadowing`, `tuple`, value-returning `loop`, `std::io`, `parse`) ([`src/guessing_game.rs`](./src/guessing_game.rs))
 
-- [x] Stack vs Heap qua cặp đôi `String` và `&str`
-- [x] Move semantics: vì sao truyền biến vào hàm xong không dùng lại được?
-- [x] Reference & Borrowing: `&T` (shared) vs `&mut T` (exclusive)
-- [x] Hiểu và "làm bạn" với thông báo lỗi của Borrow Checker
-- [x] Slices (`&str`, `&[i32]`) _(đã thực hành `&str` với `first_word`; `&[T]` sẽ áp dụng cùng `Vec<T>` ở Chặng 4)_
+## Stage 2: The Heart of Rust — Ownership, Borrowing & Slices _(Completed)_
 
-## Chặng 3: Dữ liệu & Trạng thái an toàn — Struct, Enum, Option/Result _(Hoàn thành)_
+- [x] Stack vs Heap via the `String` and `&str` pair
+- [x] Move semantics: why can't you reuse a variable after passing it to a function?
+- [x] References & Borrowing: `&T` (shared) vs `&mut T` (exclusive)
+- [x] Understand and "befriend" Borrow Checker error messages
+- [x] Slices (`&str`, `&[i32]`) _(practiced `&str` with `first_word`; `&[T]` will be applied with `Vec<T>` in Stage 4)_
 
-- [x] `struct` + `impl` (methods `&self`, `&mut self`, `self` và `Self::new`)
-- [x] `enum` mang dữ liệu kèm theo
+## Stage 3: Safe Data & State — Struct, Enum, Option/Result _(Completed)_
+
+- [x] `struct` + `impl` (methods `&self`, `&mut self`, `self`, and `Self::new`)
+- [x] `enum` carrying associated data
 - [x] Pattern matching: `match`, `if let`, `let ... else`
-- [x] `Option<T>` (cách Rust thay thế `null`)
-- [x] `Result<T, E>` (cách Rust thay thế `try / catch` & Exception)
-- [x] **Bài tổng hợp kết Chặng 3:** Máy bán nước tự động mini ([`src/vending_machine.rs`](./src/vending_machine.rs))
+- [x] `Option<T>` (how Rust replaces `null`)
+- [x] `Result<T, E>` (how Rust replaces `try / catch` & Exceptions)
+- [x] **Stage 3 Integration Exercise:** Mini Vending Machine ([`src/vending_machine.rs`](./src/vending_machine.rs))
 
-## Chặng 4: Collections, Error Handling & Tổ chức code _(Hoàn thành)_
+## Stage 4: Collections, Error Handling & Code Organization _(Completed)_
 
-- [x] Buổi 4.1: `Vec<T>`, `HashMap<K, V>` & Entry API ([`src/lesson_4_collections.rs`](./src/lesson_4_collections.rs))
-- [x] Buổi 4.2: Closures & Iterators (`.iter()`, `.into_iter()`, `.iter_mut()`, `.map()`, `.filter()`, `.collect()`, `.find()`) ([`src/lesson_4_iterators.rs`](./src/lesson_4_iterators.rs))
-- [x] Buổi 4.3: Xử lý lỗi nâng cao & Toán tử `?` (thay cho `.unwrap()`) ([`src/lesson_4_errors.rs`](./src/lesson_4_errors.rs))
-- [x] Buổi 4.4: Tổ chức module (`mod`, `pub`, `use`) & Unit test với `#[cfg(test)]`, `cargo test` ([`src/lesson_4_errors.rs`](./src/lesson_4_errors.rs))
+- [x] Lesson 4.1: `Vec<T>`, `HashMap<K, V>` & Entry API ([`src/lesson_4_collections.rs`](./src/lesson_4_collections.rs))
+- [x] Lesson 4.2: Closures & Iterators (`.iter()`, `.into_iter()`, `.iter_mut()`, `.map()`, `.filter()`, `.collect()`, `.find()`) ([`src/lesson_4_iterators.rs`](./src/lesson_4_iterators.rs))
+- [x] Lesson 4.3: Advanced Error Handling & the `?` Operator (instead of `.unwrap()`) ([`src/lesson_4_errors.rs`](./src/lesson_4_errors.rs))
+- [x] Lesson 4.4: Module organization (`mod`, `pub`, `use`) & Unit Testing with `#[cfg(test)]`, `cargo test` ([`src/lesson_4_errors.rs`](./src/lesson_4_errors.rs))
 
-## Chặng 5: Traits, Generics & Mini-Project tổng hợp _(Hoàn thành - TỐT NGHIỆP KHÓA HỌC!)_
+## Stage 5: Traits, Generics & Capstone Mini-Project _(Completed - COURSE GRADUATED!)_
 
-- [x] Buổi 5.1: Traits cơ bản & Derive (`Display`, `Debug`, `Clone`, `PartialEq`, Default methods) ([`src/lesson_5_traits.rs`](./src/lesson_5_traits.rs))
-- [x] Buổi 5.2: Generics `<T>` & Trait Bounds (`impl Trait`, `where` clause, `T: Display + Clone`) ([`src/lesson_5_generics.rs`](./src/lesson_5_generics.rs))
-- [x] Buổi 5.3: Static Dispatch (`impl Trait`) vs Dynamic Dispatch (`Box<dyn Trait>`) ([`src/lesson_5_dispatch.rs`](./src/lesson_5_dispatch.rs))
-- [x] Buổi 5.4: **Mini-Project Capstone Chặng 5:** Ứng dụng CLI Quản lý công việc Todo List (lưu file JSON với `serde`, parse CLI args) ([`src/todo_list_cli.rs`](./src/todo_list_cli.rs))
+- [x] Lesson 5.1: Basic Traits & Derive (`Display`, `Debug`, `Clone`, `PartialEq`, Default methods) ([`src/lesson_5_traits.rs`](./src/lesson_5_traits.rs))
+- [x] Lesson 5.2: Generics `<T>` & Trait Bounds (`impl Trait`, `where` clause, `T: Display + Clone`) ([`src/lesson_5_generics.rs`](./src/lesson_5_generics.rs))
+- [x] Lesson 5.3: Static Dispatch (`impl Trait`) vs Dynamic Dispatch (`Box<dyn Trait>`) ([`src/lesson_5_dispatch.rs`](./src/lesson_5_dispatch.rs))
+- [x] Lesson 5.4: **Stage 5 Capstone Mini-Project:** CLI Todo List Manager App (JSON file persistence with `serde`, CLI args parsing) ([`src/todo_list_cli.rs`](./src/todo_list_cli.rs))
 
 ---
 
-# Lộ trình Nâng cao: Advanced Rust for Tauri & Modern Backend (Tiếp nối)
+# Advanced Roadmap: Advanced Rust for Tauri & Modern Backend (Continued)
 
-> **Mục tiêu:** Nắm vững Concurrency, Async Runtime, Quản lý Bộ nhớ & Trạng thái Đa luồng (Shared State), chuẩn bị sẵn sàng kiến trúc cho ứng dụng Desktop (Tauri) và Web Service (Axum/Actix).
+> **Goal:** Master Concurrency, Async Runtime, Memory Management & Multi-threaded Shared State, preparing architecture-ready skills for Desktop apps (Tauri) and Web Services (Axum/Actix).
 
-Tham khảo tài liệu nâng cao:
+Advanced reference documentation:
 
-- [**Sổ tay ghi chép kiến thức Nâng cao**](./note-advanced.md)
+- [**Advanced Knowledge Notes**](./note-advanced.md)
 
-## Chặng 6: Chiều sâu Hệ thống Kiểu — Lifetimes & Advanced Traits
+## Stage 6: Depth of the Type System — Lifetimes & Advanced Traits
 
-- [x] Buổi 6.1: Cú pháp Lifetime (`'a`), cơ chế mượn liên kết thời gian sống giữa các tham chiếu, Struct chứa tham chiếu (`struct View<'a>`), Anonymous Lifetime (`'_` trong `tauri::State<'_, AppState>`) ([`src/lesson_6_lifetimes.rs`](./src/lesson_6_lifetimes.rs))
-- [x] Buổi 6.2: Chuỗi tĩnh `'static` lifetime (`&'static str`) vs Trait Bound `T: 'static` (điều kiện tiên quyết để dữ liệu vượt qua biên giới luồng / thread boundaries) ([`src/lesson_6_lifetimes.rs`](./src/lesson_6_lifetimes.rs))
-- [x] Buổi 6.3: Associated Types (`type Item;`, `type Error;` vs Generics `<T>`) & Trait Object Bounds đa luồng (`dyn Trait + Send + Sync`) ([`src/lesson_6_associated_types.rs`](./src/lesson_6_associated_types.rs))
+- [x] Lesson 6.1: Lifetime syntax (`'a`), linked borrowing across references, Structs holding references (`struct View<'a>`), Anonymous Lifetime (`'_` in `tauri::State<'_, AppState>`) ([`src/lesson_6_lifetimes.rs`](./src/lesson_6_lifetimes.rs))
+- [x] Lesson 6.2: Static `'static` lifetime (`&'static str`) vs Trait Bound `T: 'static` (prerequisite for data crossing thread boundaries) ([`src/lesson_6_lifetimes.rs`](./src/lesson_6_lifetimes.rs))
+- [x] Lesson 6.3: Associated Types (`type Item;`, `type Error;` vs Generics `<T>`) & Thread-safe Trait Object Bounds (`dyn Trait + Send + Sync`) ([`src/lesson_6_associated_types.rs`](./src/lesson_6_associated_types.rs))
 
-## Chặng 7: Concurrency & Shared State — Đa luồng an toàn (Fearless Concurrency)
+## Stage 7: Concurrency & Shared State — Fearless Concurrency
 
-- [x] Buổi 7.1: Tạo OS Thread với `std::thread::spawn` + `move ||`, Marker Traits `Send` & `Sync` (cách Rust bảo đảm an toàn đa luồng ở compile-time, vì sao `Rc` bị chặn qua thread) ([`src/lesson_7_threads.rs`](./src/lesson_7_threads.rs))
-- [x] Buổi 7.2: Interior Mutability: Sự khác biệt giữa `RefCell` (single-thread) và `Mutex`/`RwLock` (multi-thread) ([`src/lesson_7_interior_mutability.rs`](./src/lesson_7_interior_mutability.rs))
-- [x] Buổi 7.3: Pattern chuẩn mực: `Arc<T>`, `Arc<Mutex<T>>` và `Arc<RwLock<T>>` (chia sẻ quyền sở hữu & cập nhật trạng thái chung giữa nhiều luồng đọc/ghi) ([`src/lesson_7_shared_state.rs`](./src/lesson_7_shared_state.rs))
+- [x] Lesson 7.1: Spawning OS Threads with `std::thread::spawn` + `move ||`, Marker Traits `Send` & `Sync` (how Rust guarantees thread safety at compile-time, why `Rc` is blocked across threads) ([`src/lesson_7_threads.rs`](./src/lesson_7_threads.rs))
+- [x] Lesson 7.2: Interior Mutability: Differences between `RefCell` (single-thread) and `Mutex`/`RwLock` (multi-thread) ([`src/lesson_7_interior_mutability.rs`](./src/lesson_7_interior_mutability.rs))
+- [x] Lesson 7.3: Idiomatic Patterns: `Arc<T>`, `Arc<Mutex<T>>`, and `Arc<RwLock<T>>` (sharing ownership & updating shared state across multiple reader/writer threads) ([`src/lesson_7_shared_state.rs`](./src/lesson_7_shared_state.rs))
 
-## Chặng 8: Chuẩn hóa Xử lý Lỗi Công nghiệp (`thiserror` & `anyhow`)
+## Stage 8: Industrial-Grade Error Handling (`thiserror` & `anyhow`)
 
-- [x] Buổi 8.1: `thiserror` cho tầng Domain/Library logic — macro `#[derive(Error)]`, `#[error("...")]`, tự động hóa `Display` và `std::error::Error` mà không cần viết boilerplate ([`src/lesson_8_thiserror.rs`](./src/lesson_8_thiserror.rs))
-- [x] Buổi 8.2: `anyhow` cho tầng Ứng dụng / API Handler — linh hoạt gom mọi kiểu lỗi với `anyhow::Result<T>`, bổ sung ngữ cảnh với `.context()` và ném lỗi tức thì với `bail!` ([`src/lesson_8_anyhow.rs`](./src/lesson_8_anyhow.rs))
+- [x] Lesson 8.1: `thiserror` for Domain/Library logic — `#[derive(Error)]` macro, `#[error("...")]`, automating `Display` and `std::error::Error` with zero boilerplate ([`src/lesson_8_thiserror.rs`](./src/lesson_8_thiserror.rs))
+- [x] Lesson 8.2: `anyhow` for Application / API Handler layer — flexibly aggregating all error types with `anyhow::Result<T>`, adding context with `.context()`, and failing fast with `bail!` ([`src/lesson_8_anyhow.rs`](./src/lesson_8_anyhow.rs))
 
-## Chặng 9: Asynchronous Programming với Tokio Runtime
+## Stage 9: Asynchronous Programming with Tokio Runtime
 
-- [x] Buổi 9.1: Tư duy Async Rust: `async fn`, `.await`, bản chất Pull-based/Lazy của trait `Future` (đối chiếu khác biệt triệt để với Eager Promise của JavaScript) ([`src/lesson_9_async_basics.rs`](./src/lesson_9_async_basics.rs))
-- [x] Buổi 9.2: Tokio Runtime & macro `#[tokio::main]`, sinh async task với `tokio::spawn` (green threads) so sánh với OS thread ([`src/lesson_9_tasks.rs`](./src/lesson_9_tasks.rs))
-- [x] Buổi 9.3: Quản lý khóa và tác vụ nặng trong Async: `tokio::sync::Mutex` vs `std::sync::Mutex` (cạm bẫy deadlock khi giữ lock qua `.await`), giải phóng blocking I/O với `tokio::task::spawn_blocking` ([`src/lesson_9_locks_and_blocking.rs`](./src/lesson_9_locks_and_blocking.rs))
+- [x] Lesson 9.1: Async Rust Mindset: `async fn`, `.await`, Pull-based/Lazy nature of the `Future` trait (contrasted sharply with JavaScript's Eager Promise) ([`src/lesson_9_async_basics.rs`](./src/lesson_9_async_basics.rs))
+- [x] Lesson 9.2: Tokio Runtime & `#[tokio::main]` macro, spawning async tasks with `tokio::spawn` (green threads) vs OS threads ([`src/lesson_9_tasks.rs`](./src/lesson_9_tasks.rs))
+- [x] Lesson 9.3: Managing locks and heavy work in Async: `tokio::sync::Mutex` vs `std::sync::Mutex` (deadlock pitfalls when holding locks across `.await`), offloading blocking I/O with `tokio::task::spawn_blocking` ([`src/lesson_9_locks_and_blocking.rs`](./src/lesson_9_locks_and_blocking.rs))
 
-## Chặng 10: Capstone Project Nâng cao — Hệ thống Quản trị Trạng thái Đa luồng (Tauri / Backend Architecture) _(Hoàn thành - TỐT NGHIỆP TOÀN KHÓA NÂNG CAO!)_
+## Stage 10: Advanced Capstone Project — Multi-threaded State Management System (Tauri / Backend Architecture) _(Completed - ADVANCED TRACK GRADUATED!)_
 
-- [x] Buổi 10.1: Xây dựng State Manager & Background Task Runner: Ứng dụng tích hợp `Arc<RwLock<AppState>>`, chạy background worker bất đồng bộ với Tokio, quản lý lỗi toàn diện bằng `thiserror` & `anyhow` (mô hình chuẩn cho Backend API / Tauri App State) ([`src/capstone.rs`](./src/capstone.rs))
+- [x] Lesson 10.1: Building a State Manager & Background Task Runner: Integrating `Arc<RwLock<AppState>>`, running asynchronous background workers with Tokio, comprehensive error handling with `thiserror` & `anyhow` (standard pattern for Backend APIs / Tauri App State) ([`src/capstone.rs`](./src/capstone.rs))
 
 ---
 

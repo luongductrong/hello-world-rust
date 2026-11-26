@@ -1,227 +1,229 @@
-# Hướng dẫn chi tiết về Kiểu dữ liệu (Data Types) trong Rust
+# Detailed Guide to Data Types in Rust
 
-Tài liệu này giúp bạn nắm rõ ý nghĩa **con số bit** đằng sau các kiểu dữ liệu (`i32`, `u64`, `f64`...), cách Rust xử lý **tràn số (overflow)**, và quy tắc thực tế để chọn kiểu dữ liệu mà **không lo tốn bộ nhớ hay tràn số**.
+> **Language:** English | [Tiếng Việt](./data-types.vi.md)
 
----
-
-## 1. Giải đáp nhanh 2 thắc mắc cốt lõi
-
-### Con số đằng sau `i`, `u`, `f` có phải là số bit không?
-**Chính xác 100%.** Con số đứng sau là **tổng số bit** mà kiểu dữ liệu đó chiếm trong bộ nhớ (nhớ quy đổi: **1 byte = 8 bit**).
-
-- **`i`** (*signed integer* — số nguyên **có dấu**): lưu được cả số âm, `0` và số dương. Vì mất **1 bit làm dấu** (theo chuẩn bù 2 / *two's complement*), phạm vi của `iN` là từ $-2^{N-1}$ đến $2^{N-1} - 1$.
-- **`u`** (*unsigned integer* — số nguyên **không dấu**): chỉ lưu số $\ge 0$. Dùng toàn bộ $N$ bit cho giá trị nên phạm vi lớn gấp đôi về phía dương: từ $0$ đến $2^N - 1$.
-- **`f`** (*floating-point* — số thực dấu phẩy động chuẩn IEEE 754): số bit càng lớn thì **độ chính xác (số chữ số có nghĩa)** và biên độ số càng cao.
-
-### Có cần sợ "đặt quá nhỏ sẽ tràn số, đặt quá lớn sẽ tốn bộ nhớ" không?
-Tóm tắt ngắn gọn:
-1. **Đừng quá lo chuyện tốn bộ nhớ với biến đơn lẻ:** Một biến `i64` tốn 8 bytes, `i32` tốn 4 bytes — chênh nhau **4 bytes** là con số gần như bằng 0 so với RAM máy tính (hàng GB). Thậm chí CPU 64-bit xử lý `i32` và `i64` đều rất nhanh. Bạn chỉ cần bóp nhỏ kiểu dữ liệu (`u8`, `u16`, `f32`...) khi lưu **mảng hàng triệu phần tử**, dữ liệu đồ họa/AI, hoặc giao thức nhị phân.
-2. **Tràn số trong Rust an toàn hơn C và Java rất nhiều:** Rust không âm thầm gây lỗi bộ nhớ như C hay âm thầm quay vòng không báo như Java ở chế độ dev. Compiler và runtime của Rust có cơ chế bắt tràn số và có các hàm xử lý tràn số rõ ràng (chi tiết ở Mục 3).
+This document helps you understand the meaning of the **bit numbers** behind data types (`i32`, `u64`, `f64`, etc.), how Rust handles **integer overflow**, and practical rules for choosing data types without **worrying about wasting memory or overflowing**.
 
 ---
 
-## 2. Bảng tra cứu các kiểu số (Numeric Types)
+## 1. Quick Answers to 2 Core Questions
 
-### 2.1. Số nguyên có dấu (`i`)
+### Does the number after `i`, `u`, `f` represent the number of bits?
+**100% Yes.** The trailing number is the **total number of bits** that the data type occupies in memory (remember the conversion: **1 byte = 8 bits**).
 
-| Kiểu | Số bit | Số byte | Giá trị nhỏ nhất (`MIN`) | Giá trị lớn nhất (`MAX`) | Dễ nhớ trong thực tế | Tương đương C / Java / TS |
+- **`i`** (*signed integer*): stores negative numbers, `0`, and positive numbers. Because **1 bit is used for the sign** (using *two's complement*), the range of `iN` is from $-2^{N-1}$ to $2^{N-1} - 1$.
+- **`u`** (*unsigned integer*): only stores numbers $\ge 0$. All $N$ bits are used for the value, doubling the positive range: from $0$ to $2^N - 1$.
+- **`f`** (*floating-point* — IEEE 754 standard): more bits provide higher **precision (significant digits)** and a wider value range.
+
+### Should you worry that "choosing too small will overflow, choosing too large will waste memory"?
+Short summary:
+1. **Don't over-worry about memory usage for individual variables:** An `i64` takes 8 bytes and an `i32` takes 4 bytes — a **4-byte** difference is practically zero compared to modern RAM (gigabytes). Moreover, 64-bit CPUs process both `i32` and `i64` very fast. You only need to shrink data types (`u8`, `u16`, `f32`, etc.) when storing **arrays of millions of elements**, graphics/AI data, or binary protocols.
+2. **Overflow in Rust is much safer than in C and Java:** Rust does not silently corrupt memory like C or silently wrap around without warning like Java in dev mode. Rust's compiler and runtime provide overflow detection and explicit methods to handle overflow (details in Section 3).
+
+---
+
+## 2. Numeric Types Reference Tables
+
+### 2.1. Signed Integers (`i`)
+
+| Type | Bits | Bytes | Minimum (`MIN`) | Maximum (`MAX`) | Easy Mental Anchor | C / Java / TS Equivalent |
 | :--- | :---: | :---: | :--- | :--- | :--- | :--- |
-| **`i8`** | 8 | 1 | `-128` | `127` | Khoảng ±1 trăm | `int8_t` (C) / `byte` (Java) |
-| **`i16`** | 16 | 2 | `-32_768` | `32_767` | Khoảng ±32 nghìn | `int16_t` (C) / `short` (Java) |
-| **`i32`** *(mặc định)* | 32 | 4 | `-2_147_483_648` | `2_147_483_647` | **Khoảng ±2.14 tỷ** | `int32_t` (C) / `int` (Java) |
-| **`i64`** | 64 | 8 | `-9_223_372_036_854_775_808` | `9_223_372_036_854_775_807` | **Khoảng ±9.22 tỷ tỷ** ($\approx 9.22 \times 10^{18}$) | `int64_t` (C) / `long` (Java) |
-| **`i128`** | 128 | 16 | $\approx -1.7 \times 10^{38}$ | $\approx +1.7 \times 10^{38}$ | Cực lớn (39 chữ số) | `__int128` (GCC) |
-| **`isize`** | 32 hoặc 64 | 4 hoặc 8 | Phụ thuộc kiến trúc CPU (64-bit giống `i64`) | Phụ thuộc kiến trúc CPU | Hiệu số con trỏ / offset | `ptrdiff_t` / `ssize_t` (C) |
+| **`i8`** | 8 | 1 | `-128` | `127` | Roughly ±100 | `int8_t` (C) / `byte` (Java) |
+| **`i16`** | 16 | 2 | `-32_768` | `32_767` | Roughly ±32 thousand | `int16_t` (C) / `short` (Java) |
+| **`i32`** *(default)* | 32 | 4 | `-2_147_483_648` | `2_147_483_647` | **Roughly ±2.14 billion** | `int32_t` (C) / `int` (Java) |
+| **`i64`** | 64 | 8 | `-9_223_372_036_854_775_808` | `9_223_372_036_854_775_807` | **Roughly ±9.22 quintillion** ($\approx 9.22 \times 10^{18}$) | `int64_t` (C) / `long` (Java) |
+| **`i128`** | 128 | 16 | $\approx -1.7 \times 10^{38}$ | $\approx +1.7 \times 10^{38}$ | Huge (39 digits) | `__int128` (GCC) |
+| **`isize`** | 32 or 64 | 4 or 8 | Depends on CPU architecture (64-bit matches `i64`) | Depends on CPU architecture | Pointer difference / offset | `ptrdiff_t` / `ssize_t` (C) |
 
-> **So sánh hay với JavaScript/TypeScript:** Kiểu `number` trong JS là số thực `f64`, chỉ biểu diễn **chính xác từng đơn vị** số nguyên tới $2^{53} - 1 \approx 9\text{ triệu tỷ}$ (`Number.MAX_SAFE_INTEGER`). Trong khi đó, `i64` của Rust lưu chính xác số nguyên tới hơn **9.22 tỷ tỷ** (gấp ~1.024 lần!).
+> **Interesting comparison with JavaScript/TypeScript:** JS's `number` type is an `f64` float, which can only represent integers **with unit precision** up to $2^{53} - 1 \approx 9\text{ quadrillion}$ (`Number.MAX_SAFE_INTEGER`). Meanwhile, Rust's `i64` stores exact integers up to over **9.22 quintillion** (~1,024 times larger!).
 
 ---
 
-### 2.2. Số nguyên không dấu (`u`)
+### 2.2. Unsigned Integers (`u`)
 
-| Kiểu | Số bit | Số byte | Giá trị (`MIN` → `MAX`) | Dễ nhớ trong thực tế | Thường dùng làm gì? |
+| Type | Bits | Bytes | Range (`MIN` → `MAX`) | Easy Mental Anchor | Common Use Cases |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| **`u8`** | 8 | 1 | `0` → `255` | 1 byte thô | Ký tự ASCII, màu RGB (`0..=255`), dữ liệu nhị phân (`Vec<u8>`) |
-| **`u16`** | 16 | 2 | `0` → `65_535` | Khoảng 65 nghìn | Cổng mạng (Port `0..=65535`), dữ liệu âm thanh 16-bit |
-| **`u32`** | 32 | 4 | `0` → `4_294_967_295` | **Khoảng 4.29 tỷ** | Ký tự Unicode (code point), kích thước vừa, đếm không âm |
-| **`u64`** | 64 | 8 | `0` → `18_446_744_073_709_551_615` | **Khoảng 18.4 tỷ tỷ** | ID tự tăng lớn, timestamp nano-giây, kích thước file, hash |
-| **`u128`** | 128 | 16 | `0` → `340_282_366_920_938_463_463_374_607_431_768_211_455` | Khoảng $3.4 \times 10^{38}$ | UUID (128-bit), thuật toán mật mã, tính toán số lớn |
-| **`usize`** | 32 hoặc 64 | 4 hoặc 8 | Trên máy 64-bit: giống `u64` | Kích thước vùng nhớ | **Index mảng/Vec (`arr[i]`)**, `.len()`, kích thước bộ nhớ (`size_t` ở C) |
+| **`u8`** | 8 | 1 | `0` → `255` | 1 raw byte | ASCII characters, RGB colors (`0..=255`), binary data (`Vec<u8>`) |
+| **`u16`** | 16 | 2 | `0` → `65_535` | Roughly 65 thousand | Network ports (`0..=65535`), 16-bit audio data |
+| **`u32`** | 32 | 4 | `0` → `4_294_967_295` | **Roughly 4.29 billion** | Unicode scalar values (code points), medium sizes, non-negative counts |
+| **`u64`** | 64 | 8 | `0` → `18_446_744_073_709_551_615` | **Roughly 18.4 quintillion** | Large auto-increment IDs, nanosecond timestamps, file sizes, hashes |
+| **`u128`** | 128 | 16 | `0` → `340_282_366_920_938_463_463_374_607_431_768_211_455` | Roughly $3.4 \times 10^{38}$ | UUIDs (128-bit), cryptography, big-integer math |
+| **`usize`** | 32 or 64 | 4 or 8 | On 64-bit machines: matches `u64` | Memory address size | **Array/Vec indexing (`arr[i]`)**, `.len()`, memory sizes (`size_t` in C) |
 
-> **Lưu ý đặc biệt về `usize`:** Trong Rust, chỉ số mảng (index) **bắt buộc phải là `usize`** (`arr[0usize]`), không dùng `i32` hay `u32` trực tiếp để index như C/Java/JS được. Lý do là `usize` luôn vừa khớp kích thước địa chỉ bộ nhớ của CPU (4 bytes trên hệ 32-bit, 8 bytes trên hệ 64-bit).
+> **Special note on `usize`:** In Rust, array indices **must be `usize`** (`arr[0usize]`); you cannot directly use `i32` or `u32` as an index like in C/Java/JS. This is because `usize` always matches the CPU's memory address size (4 bytes on 32-bit systems, 8 bytes on 64-bit systems).
 
 ---
 
-### 2.3. Số thực (`f32` và `f64`)
+### 2.3. Floating-Point Numbers (`f32` and `f64`)
 
-| Kiểu | Số bit | Số byte | Độ chính xác | Phạm vi giá trị | Tương đương C / Java / TS |
+| Type | Bits | Bytes | Precision | Value Range | C / Java / TS Equivalent |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| **`f32`** | 32 | 4 | ~6–7 chữ số thập phân có nghĩa | $\pm 3.4 \times 10^{38}$ | `float` (C / Java) |
-| **`f64`** *(mặc định)* | 64 | 8 | ~15–17 chữ số thập phân có nghĩa | $\pm 1.79 \times 10^{308}$ | `double` (C / Java), `number` (JS/TS) |
+| **`f32`** | 32 | 4 | ~6–7 significant decimal digits | $\pm 3.4 \times 10^{38}$ | `float` (C / Java) |
+| **`f64`** *(default)* | 64 | 8 | ~15–17 significant decimal digits | $\pm 1.79 \times 10^{308}$ | `double` (C / Java), `number` (JS/TS) |
 
-- **Mặc định dùng `f64`:** Trên CPU 64-bit hiện đại, tốc độ tính toán `f64` gần tương đương `f32` nhưng độ chính xác cao hơn hẳn.
-- **Khi nào dùng `f32`?** Game 3D, đồ họa (GPU ưu tiên `f32`), hoặc AI/Machine Learning (hàng triệu trọng số — giảm một nửa RAM/VRAM).
-- **Cảnh báo chung cho `f32` và `f64`:** Vì lưu theo nhị phân chuẩn IEEE 754, cả hai đều có sai số làm tròn (`0.1 + 0.2 == 0.30000000000000004` giống hệt JS/Java/C). **Không dùng `f32`/`f64` cho tiền tệ** đòi hỏi chính xác tuyệt đối — hãy lưu bằng số nguyên ở đơn vị nhỏ nhất (như `i64` tính bằng đồng hoặc cent) hoặc dùng crate chuyên dụng như `rust_decimal`.
+- **Default to `f64`:** On modern 64-bit CPUs, `f64` computation speed is nearly identical to `f32`, while offering much higher precision.
+- **When to use `f32`?** 3D games, graphics (GPUs favor `f32`), or AI/Machine Learning (millions of weights — cuts RAM/VRAM usage in half).
+- **Shared caveat for `f32` and `f64`:** Because they are stored in binary using IEEE 754, both suffer from rounding errors (`0.1 + 0.2 == 0.30000000000000004`, just like JS/Java/C). **Never use `f32`/`f64` for money/currency** that requires exact precision — store integers in the smallest unit (like `i64` in cents or VND) or use a dedicated crate like `rust_decimal`.
 
 ---
 
-### 2.4. Mẹo viết số trong Rust cho dễ đọc & rõ kiểu
+### 2.4. Tips for Writing Readable & Explicitly Typed Numbers in Rust
 
-Rust cho phép dùng dấu gạch dưới `_` ở bất kỳ đâu trong con số để phân tách cho dễ nhìn, và gắn hậu tố kiểu trực tiếp vào cuối số:
+Rust allows underscores `_` anywhere inside a number literal for readability, and type suffixes directly at the end of a number:
 
 ```rust
-let budget: i64 = 1_500_000_000; // 1.5 tỷ, cực kỳ dễ đọc
-let port = 8080u16;               // Hậu tố kiểu: port tự có kiểu u16
-let fee = 10_000_i64;             // Có thể thêm _ trước tên kiểu
-let hex = 0xff_ec_de_5e_u32;      // Hệ 16 (Hex)
-let bin = 0b1111_0000u8;          // Hệ 2 (Binary)
-let oct = 0o755u16;               // Hệ 8 (Octal)
-let byte_char = b'A';             // Byte literal, tự có kiểu u8 (= 65)
+let budget: i64 = 1_500_000_000; // 1.5 billion, super readable
+let port = 8080u16;               // Type suffix: port automatically has type u16
+let fee = 10_000_i64;             // You can place _ before the type name
+let hex = 0xff_ec_de_5e_u32;      // Hexadecimal
+let bin = 0b1111_0000u8;          // Binary
+let oct = 0o755u16;               // Octal
+let byte_char = b'A';             // Byte literal, automatically has type u8 (= 65)
 ```
 
 ---
 
-## 3. Tràn số (Integer Overflow) trong Rust hoạt động thế nào?
+## 3. How Does Integer Overflow Work in Rust?
 
-Giả sử bạn dùng `u8` (tối đa `255`) và cộng thêm để kết quả thành `256`:
+Suppose you use `u8` (maximum `255`) and add enough to produce `256`:
 
-1. **Khi gán số cố định vượt giới hạn:** Compiler báo lỗi **ngay lúc biên dịch**, không cho build.
+1. **When assigning an out-of-range constant:** The compiler fails **at compile time** and refuses to build.
    ```rust
-   let x: u8 = 300; // Lỗi compile: literal out of range for `u8`
+   let x: u8 = 300; // Compile error: literal out of range for `u8`
    ```
-2. **Lúc chạy ở chế độ Debug** (`cargo run`, `cargo test`):
-   - Nếu phép tính bị tràn lúc chạy (runtime), Rust sẽ **panic (dừng chương trình ngay lập tức)** và báo rõ dòng lỗi `attempt to add with overflow`.
-   - Điều này giúp bạn phát hiện bug sớm khi lập trình, thay vì âm thầm tính sai như Java hay gây lỗi bộ nhớ như C.
-3. **Lúc chạy ở chế độ Release** (`cargo build --release`, `cargo run --release`):
-   - Để đạt hiệu năng tối đa (không tốn lệnh kiểm tra tràn số sau mỗi phép cộng), Rust **không panic** mà thực hiện **quay vòng (two's complement wrapping)**: `255u8 + 1` sẽ quay về `0`, `127i8 + 1` sẽ quay về `-128`.
+2. **At runtime in Debug mode** (`cargo run`, `cargo test`):
+   - If an operation overflows at runtime, Rust will **panic (immediately halt the program)** with a clear error message: `attempt to add with overflow`.
+   - This helps you catch bugs early during development, instead of silently miscalculating like Java or corrupting memory like C.
+3. **At runtime in Release mode** (`cargo build --release`, `cargo run --release`):
+   - For maximum performance (avoiding overflow check instructions after every addition), Rust **does not panic**, and instead performs **two's complement wrapping**: `255u8 + 1` wraps around to `0`, and `127i8 + 1` wraps around to `-128`.
 
-### Bẫy hay gặp nhất với người mới: "Underflow" ở kiểu `u`
-Đừng chọn `u32` hay `u64` chỉ vì nghĩ *"số này trong đời thực không âm"*, nếu có lúc bạn làm phép **trừ**:
+### Most Common Beginner Trap: "Underflow" with `u` Types
+Don't pick `u32` or `u64` just because *"this number is non-negative in real life"* if you ever perform **subtraction** on it:
 
 ```rust
 let apples: u32 = 5;
 let eaten: u32 = 10;
-let left = apples - eaten; // PANIC ở debug! (hoặc thành 4_294_967_291 ở release!)
+let left = apples - eaten; // PANIC in debug! (or becomes 4_294_967_291 in release!)
 ```
-Nếu có khả năng trừ âm, dùng `i32` / `i64` hoặc dùng các phương thức an toàn dưới đây.
+If subtraction can go negative, use `i32` / `i64` or use the safe methods below.
 
-### 4 nhóm phương thức kiểm soát tràn số tường minh trong Rust
-Nếu một phép tính **có nguy cơ tràn số** (kể cả ở bản release), đừng dùng `+`, `-`, `*` thông thường mà hãy dùng 1 trong 4 họ hàm có sẵn trên mọi kiểu số nguyên:
+### 4 Explicit Overflow-Control Method Families in Rust
+If an arithmetic operation **has any risk of overflowing** (even in release builds), don't use plain `+`, `-`, `*` — use one of the 4 method families built into every integer type:
 
-| Họ hàm | Hành vi khi bị tràn | Kiểu trả về | Ví dụ thực tế |
+| Method Family | Behavior on Overflow | Return Type | Real-World Example |
 | :--- | :--- | :--- | :--- |
-| **`checked_*`** (`checked_add`, `checked_sub`...) | Trả về `None` nếu tràn, `Some(val)` nếu hợp lệ | `Option<T>` | Tính tiền / cộng điểm nhập từ user, cần báo lỗi nếu quá lớn |
-| **`saturating_*`** (`saturating_add`, `saturating_sub`...) | Đụng trần/sàn thì **giữ nguyên ở `MAX` hoặc `MIN`** | `T` | Máu nhân vật game: `hp.saturating_sub(damage)` tối đa về `0`, không âm |
-| **`wrapping_*`** (`wrapping_add`, `wrapping_mul`...) | Cố tình cho quay vòng (cả debug lẫn release đều không panic) | `T` | Thuật toán hash, mã hóa, đồ họa bit |
-| **`overflowing_*`** (`overflowing_add`...) | Trả về giá trị đã quay vòng **kèm cờ báo có tràn hay không** | `(T, bool)` | Cần biết phép toán vừa tràn bit nhớ |
+| **`checked_*`** (`checked_add`, `checked_sub`...) | Returns `None` on overflow, `Some(val)` if valid | `Option<T>` | Calculating money / adding user-entered points, returning an error if too large |
+| **`saturating_*`** (`saturating_add`, `saturating_sub`...) | Clamps at **`MAX` or `MIN`** when hitting the ceiling/floor | `T` | Game character HP: `hp.saturating_sub(damage)` bottoms out at `0`, never negative |
+| **`wrapping_*`** (`wrapping_add`, `wrapping_mul`...) | Intentionally wraps around (never panics in debug or release) | `T` | Hashing algorithms, cryptography, bitwise graphics |
+| **`overflowing_*`** (`overflowing_add`...) | Returns the wrapped value **along with a boolean flag indicating overflow** | `(T, bool)` | When you need to know whether a carry/borrow overflow occurred |
 
 ```rust
 let hp: u8 = 20;
-let hp_after_hit = hp.saturating_sub(50); // = 0 (không panic!)
+let hp_after_hit = hp.saturating_sub(50); // = 0 (no panic!)
 
 let max_u8: u8 = 250;
 match max_u8.checked_add(10) {
-    Some(val) => println!("Kết quả: {val}"),
-    None => println!("Bị tràn số rồi!"), // Chạy nhánh này
+    Some(val) => println!("Result: {val}"),
+    None => println!("Integer overflow!"), // Takes this branch
 }
 ```
 
 ---
 
-## 4. Giải tỏa nỗi lo "Tốn bộ nhớ": Khi nào chọn kiểu nhỏ, khi nào chọn kiểu lớn?
+## 4. Clearing Up the "Memory Waste" Worry: When to Pick Small vs Large Types?
 
-### Sự thật về RAM và hiệu năng
-- **Biến cục bộ / Tham số hàm / Trường dữ liệu thông thường:** Chênh lệch giữa `u8` (1 byte) và `i64` (8 bytes) là **7 bytes**. Với RAM máy tính hiện nay (tính bằng tỷ bytes), việc tiết kiệm 7 bytes ở vài chục biến là **vô nghĩa**, thậm chí có thể khiến code phải ép kiểu qua lại rườm rà.
-- **Hiện tượng Alignment & Padding (Căn lề bộ nhớ):** CPU đọc dữ liệu hiệu quả nhất theo bội số của 4 hoặc 8 bytes. Nếu bạn tạo một `struct` có 1 trường `u8` và 1 trường `u64`, tổng kích thước struct đó vẫn là **16 bytes** (Rust tự chèn 7 bytes đệm trống), chứ không phải 9 bytes! Vì thế dùng `u8` đơn lẻ chưa chắc tiết kiệm được byte nào.
+### The Truth About RAM and Performance
+- **Local variables / Function parameters / Regular struct fields:** The difference between `u8` (1 byte) and `i64` (8 bytes) is **7 bytes**. With modern RAM (measured in billions of bytes), saving 7 bytes across a few dozen variables is **meaningless**, and may even clutter your code with constant type conversions.
+- **Alignment & Padding:** CPUs read memory most efficiently in multiples of 4 or 8 bytes. If you create a `struct` with one `u8` field and one `u64` field, the total size of that struct is still **16 bytes** (Rust inserts 7 bytes of empty padding), not 9 bytes! So using a standalone `u8` may not save a single byte.
 
-### Khi nào MỚI thực sự cần bóp nhỏ kiểu dữ liệu?
-1. **Dữ liệu lặp lại với số lượng cực lớn:** Ví dụ một mảng 10 triệu phần tử (`Vec<u8>` tốn ~10 MB, còn `Vec<i64>` tốn ~80 MB — lúc này chênh nhau tới 70 MB và ảnh hưởng rõ rệt đến CPU cache!).
-2. **Đọc/ghi file nhị phân, gói tin mạng, phần cứng nhúng (Embedded):** Phải khớp từng bit theo đặc tả (header 16-bit dùng `u16`, IPv4 dùng `[u8; 4]`).
+### When Do You ACTUALLY Need to Shrink Data Types?
+1. **Large-scale repeated data:** For instance, an array of 10 million elements (`Vec<u8>` takes ~10 MB, whereas `Vec<i64>` takes ~80 MB — a 70 MB difference that significantly impacts the CPU cache!).
+2. **Reading/writing binary files, network packets, or embedded hardware:** You must match the specification bit-for-bit (16-bit header uses `u16`, IPv4 uses `[u8; 4]`).
 
-### Bảng chọn kiểu thực chiến (Cheat Sheet)
+### Practical Type Selection Cheat Sheet
 
-| Nhu cầu của bạn | Chọn kiểu nào? | Lý do |
+| Your Need | Which Type? | Why |
 | :--- | :--- | :--- |
-| Số nguyên bình thường (tuổi, số lượng nhỏ, tính toán chung) | **`i32`** | Kiểu mặc định của Rust, phạm vi ±2.1 tỷ là quá dư cho đa số trường hợp |
-| Số có thể vượt 2 tỷ (tiền VNĐ tổng lớn, timestamp, dung lượng lớn, ID) | **`i64`** (hoặc **`u64`**) | An toàn tới ~9.2 tỷ tỷ, chạy tự nhiên trên CPU 64-bit |
-| Index mảng, độ dài danh sách, vòng lặp theo kích thước | **`usize`** | Chuẩn bắt buộc của Rust để đánh chỉ mục slice/Vec/array |
-| Số thực (điểm số, tọa độ, phép đo, tính toán khoa học) | **`f64`** | Mặc định của Rust, chính xác gấp đôi `f32`, tốc độ tương đương |
-| Đồ họa 3D, vector game, trọng số AI cần tiết kiệm 50% RAM | **`f32`** | Nhẹ gấp đôi `f64`, tương thích tốt với GPU / SIMD |
-| Dữ liệu thô từng byte, màu sắc `0..=255`, ký tự ASCII | **`u8`** | 1 byte gọn nhẹ, chuẩn xử lý buffer/stream |
-| Cổng mạng (Port), năm/ID nhỏ trong cấu trúc lớn | **`u16`** | Vừa khít `0..=65535` |
-| Giá trị đúng/sai | **`bool`** | Chỉ có `true` hoặc `false` (1 byte) |
+| Normal integers (age, small counts, general math) | **`i32`** | Rust's default integer type; ±2.1 billion is more than enough for most cases |
+| Numbers that may exceed 2 billion (large totals, timestamps, large sizes, IDs) | **`i64`** (or **`u64`**) | Safe up to ~9.2 quintillion, runs natively on 64-bit CPUs |
+| Array indices, collection lengths, size-based loops | **`usize`** | Required by Rust to index slices, `Vec`, and arrays |
+| Floating-point numbers (scores, coordinates, measurements, scientific math) | **`f64`** | Rust's default float; twice as precise as `f32` at comparable speed |
+| 3D graphics, game vectors, AI weights needing 50% RAM savings | **`f32`** | Half the size of `f64`, great compatibility with GPUs / SIMD |
+| Raw byte data, colors `0..=255`, ASCII characters | **`u8`** | Compact 1 byte, standard for buffers and streams |
+| Network ports, years/small IDs in large data structures | **`u16`** | Fits `0..=65535` cleanly |
+| True/false values | **`bool`** | Only `true` or `false` (1 byte) |
 
 ---
 
-## 5. Ép kiểu dữ liệu (Type Casting & Conversion)
+## 5. Type Casting & Conversion
 
-Khác với JS (tự ép kiểu lung tung), hay C/Java (tự mở rộng `int` lên `long`/`double`), **Rust không bao giờ tự ép kiểu ngầm** giữa các kiểu số khác nhau. Kể cả cộng `i32` với `i64` cũng bị compiler từ chối!
+Unlike JS (which coerces types unpredictably) or C/Java (which implicitly widen `int` to `long`/`double`), **Rust never performs implicit type coercion** between different numeric types. Even adding an `i32` and an `i64` is rejected by the compiler!
 
-Có 3 cách chuyển kiểu trong Rust, xếp theo mức độ an toàn từ cao xuống thấp:
+There are 3 ways to convert types in Rust, ranked from safest to least safe:
 
-### Cách 1: `From` / `Into` — An toàn tuyệt đối (từ nhỏ → lớn)
-Chỉ biên dịch được khi chắc chắn **không bao giờ mất dữ liệu**:
+### Method 1: `From` / `Into` — 100% Safe (smaller → larger)
+Only compiles when it is guaranteed **never to lose data**:
 ```rust
 let a: i32 = 100;
-let b: i64 = i64::from(a); // Hoặc: let b: i64 = a.into();
-// i32::from(b) -> LỖI COMPILE! Vì i64 có thể lớn hơn i32.
+let b: i64 = i64::from(a); // Or: let b: i64 = a.into();
+// i32::from(b) -> COMPILE ERROR! Because i64 may be larger than i32.
 ```
 
-### Cách 2: `TryFrom` / `TryInto` — An toàn có kiểm tra (từ lớn → nhỏ hoặc `i` ↔ `u`)
-Trả về `Result` để bạn xử lý nếu giá trị bị tràn:
+### Method 2: `TryFrom` / `TryInto` — Safe with Runtime Check (larger → smaller or `i` ↔ `u`)
+Returns a `Result` so you can handle overflow if the value doesn't fit:
 ```rust
 let big: i64 = 50_000;
-let small: Result<i16, _> = i16::try_from(big); // Err(...) vì 50_000 > 32_767
+let small: Result<i16, _> = i16::try_from(big); // Err(...) because 50_000 > 32_767
 ```
 
-### Cách 3: Từ khóa `as` — Ép thẳng tay (cẩn thận mất dữ liệu!)
-Hoạt động giống `(int)` trong C/Java: **không panic, nhưng có thể cắt cụt bit hoặc làm mất phần thập phân**:
+### Method 3: The `as` Keyword — Force Cast (watch out for data loss!)
+Works like `(int)` in C/Java: **does not panic, but can truncate bits or drop the fractional part**:
 ```rust
 let pi: f64 = 3.99;
-let truncated = pi as i32; // = 3 (mất phần thập phân)
+let truncated = pi as i32; // = 3 (fractional part dropped)
 
 let large: i32 = 300;
-let byte = large as u8;    // = 44 (vì 300 % 256 = 44, âm thầm mất dữ liệu!)
+let byte = large as u8;    // = 44 (because 300 % 256 = 44, silent data loss!)
 ```
-> **Nguyên tắc:** Chỉ dùng `as` khi bạn **chắc chắn giá trị nằm gọn trong khoảng đích** (ví dụ `let x: usize = 5; x as u64`), hoặc cố tình muốn cắt bit. Nếu chuyển dữ liệu từ nguồn ngoài/user, hãy ưu tiên `try_from` / `try_into`.
+> **Rule of thumb:** Only use `as` when you are **certain the value fits in the target range** (e.g., `let x: usize = 5; x as u64`), or when you intentionally want bit truncation. When converting external/user input, prefer `try_from` / `try_into`.
 
 ---
 
-## 6. Tổng hợp nhanh các kiểu dữ liệu còn lại của Rust
+## 6. Quick Summary of Rust's Remaining Data Types
 
-Ngoài các kiểu số ở trên, bức tranh đầy đủ về kiểu dữ liệu cơ bản của Rust gồm:
+Beyond the numeric types above, the full picture of Rust's basic data types includes:
 
-### 6.1. Kiểu vô hướng (Scalar) khác
-- **`bool`** (`1 byte`): chỉ nhận `true` hoặc `false`. Rust không coi `0`/`1` hay chuỗi rỗng là boolean.
-- **`char`** (`4 bytes`): lưu **1 Unicode Scalar Value** trong cặp nháy đơn (`'a'`, `'ế'`, `'🦀'`).
-  - *Chú ý:* `char` trong C là 1 byte, trong Java là 2 bytes (UTF-16), còn trong Rust luôn là **4 bytes** (UTF-32 cho từng ký tự đơn lẻ) nên chứa được mọi emoji và ký tự tiếng Việt có dấu trong 1 `char`.
+### 6.1. Other Scalar Types
+- **`bool`** (`1 byte`): only accepts `true` or `false`. Rust does not treat `0`/`1` or empty strings as booleans.
+- **`char`** (`4 bytes`): stores **1 Unicode Scalar Value** in single quotes (`'a'`, `'ế'`, `'🦀'`).
+  - *Note:* `char` in C is 1 byte, and in Java it is 2 bytes (UTF-16), whereas in Rust it is always **4 bytes** (UTF-32 for individual characters), so any emoji or accented Vietnamese character fits in a single `char`.
 
-### 6.2. Kiểu gộp (Compound) — Kích thước cố định trên Stack
-- **Tuple `(T1, T2, ...)`:** Nhóm nhiều giá trị có thể **khác kiểu**:
+### 6.2. Compound Types — Fixed Size on the Stack
+- **Tuple `(T1, T2, ...)`:** Groups multiple values that can have **different types**:
   ```rust
   let user: (&str, u8, bool) = ("An", 25, true);
-  let name = user.0;          // Truy cập bằng dấu chấm + chỉ số
+  let name = user.0;           // Access via dot + index
   let (n, age, active) = user; // Destructuring
   ```
-  - **Unit type `()`:** Tuple rỗng `()`, chiếm **0 byte** trong bộ nhớ! Đây là kiểu trả về mặc định của các hàm không trả về giá trị (tương đương `void` trong Java/C).
-- **Array `[T; N]`:** Mảng có **độ dài cố định ngay lúc biên dịch**, mọi phần tử cùng kiểu `T`, nằm trên Stack:
+  - **Unit type `()`:** The empty tuple `()`, taking **0 bytes** in memory! This is the default return type for functions that don't return a value (equivalent to `void` in Java/C).
+- **Array `[T; N]`:** An array with a **fixed length known at compile time**, where all elements share type `T`, stored on the Stack:
   ```rust
-  let rgb: [u8; 3] = [255, 128, 0]; // Tốn đúng 3 * 1 = 3 bytes
-  let zeros = [0i32; 5];            // Mảng 5 phần tử toàn số 0 (20 bytes)
+  let rgb: [u8; 3] = [255, 128, 0]; // Takes exactly 3 * 1 = 3 bytes
+  let zeros = [0i32; 5];            // Array of 5 zeros (20 bytes)
   ```
 
-### 6.3. Kiểu dữ liệu động (Lưu trên Heap — học sâu ở Chặng 2–4)
-- **`Vec<T>`:** Mảng co giãn độ dài lúc chạy (tương đương `Array` ở JS / `ArrayList<T>` ở Java).
-- **Chuỗi ký tự (`String` và `&str`):**
-  - `&str`: lát cắt chuỗi mượn (*string slice*), thường dùng cho chuỗi cố định `"hello"`.
-  - `String`: chuỗi sở hữu trên Heap, thêm bớt ký tự được.
-  - Cả hai đều được mã hóa **UTF-8** (mỗi ký tự tiếng Anh tốn 1 byte, ký tự tiếng Việt có dấu tốn 2–3 bytes, emoji tốn 4 bytes — nên trong Rust **không thể** lấy ký tự bằng `s[0]` như mảng!).
+### 6.3. Dynamic Types (Heap-Allocated — covered deeply in Stages 2–4)
+- **`Vec<T>`:** Growable array at runtime (equivalent to `Array` in JS / `ArrayList<T>` in Java).
+- **Strings (`String` and `&str`):**
+  - `&str`: borrowed *string slice*, commonly used for string literals like `"hello"`.
+  - `String`: heap-owned string that can grow or shrink.
+  - Both are **UTF-8** encoded (ASCII characters take 1 byte, accented Vietnamese characters take 2–3 bytes, emojis take 4 bytes — which is why in Rust you **cannot** index characters with `s[0]` like an array!).
 
 ---
 
-## 7. Mẹo tự kiểm chứng kích thước & giới hạn bằng code Rust
+## 7. Tip: Verify Sizes & Limits Yourself with Rust Code
 
-Bất cứ lúc nào quên một kiểu tốn bao nhiêu byte hay giá trị Min/Max là bao nhiêu, bạn có thể gõ nhanh đoạn này vào Rust để tự kiểm tra:
+Whenever you forget how many bytes a type takes or what its Min/Max values are, you can type this quick snippet into Rust to check for yourself:
 
 ```rust
 use std::mem::size_of;

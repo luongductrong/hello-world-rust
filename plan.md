@@ -1,3 +1,5 @@
-# Lộ trình học Rust qua thực hành
+# Interactive Rust Learning Roadmap
 
-Xem [README.md](./README.md).
+> **Language:** English | [Tiếng Việt](./plan.vi.md)
+
+See [README.md](./README.md).
