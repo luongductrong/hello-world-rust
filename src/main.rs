@@ -29,9 +29,11 @@
 
 // mod lesson_9_async_basics;
 // mod lesson_9_tasks;
-mod lesson_9_locks_and_blocking;
+// mod lesson_9_locks_and_blocking;
+
+mod capstone;
 
 #[tokio::main]
 async fn main() {
-    lesson_9_locks_and_blocking::run().await;
+    capstone::run().await;
 }

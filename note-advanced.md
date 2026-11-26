@@ -511,3 +511,44 @@
   Nếu một hàm async giữ `tokio::sync::Mutex` trong suốt thời gian sleep/network, các task khác cùng xin khóa sẽ phải xếp hàng chờ đợi lần lượt, bảo vệ trạng thái tuyệt đối an toàn.
 - **Phối hợp `tokio::join!` giữa Ticker và Blocking Task:**
   Cho phép chạy song song một async UI task nhẹ nhàng cùng lúc với một blocking CPU computation mà không hề có hiện tượng nghẽn luồng.
+
+---
+
+### Bài 10: Capstone Project Nâng cao — Hệ thống Quản trị Trạng thái Đa luồng (Tauri / Backend Architecture)
+
+#### 1. Kiến trúc Tổng thể & Phân tầng Trách nhiệm (Clean Architecture trong Rust)
+
+- **`domain.rs` (Entities & Business Rules):**
+  - Chứa thực thể cốt lõi (`Task`, `TaskStatus`, `TaskType`).
+  - Định nghĩa enum lỗi nghiệp vụ bằng `thiserror` (`EngineError`).
+  - Đóng gói các hàm chuyển đổi trạng thái nghiêm ngặt (`start_processing`, `complete`, `fail`, `cancel`).
+- **`state.rs` (State & Concurrency Boundary):**
+  - `EngineState`: Pure Data Model lưu trữ `HashMap<String, Task>` và các bộ đếm.
+  - `SharedEngine`: Facade Service giữ `Arc<RwLock<EngineState>>`, cung cấp các hành động nghiệp vụ nguyên tử (Atomic Actions) như `claim_task`, `finish_task`.
+  - Khôi phục dữ liệu từ đĩa (`load_persist`).
+- **`worker.rs` (Background Task Pipeline):**
+  - Lắng nghe task từ hàng đợi kênh truyền `mpsc::Receiver`.
+  - Phân loại: Xử lý I/O không nghẽn bằng `tokio::time::sleep`, xử lý CPU-bound nặng bằng `tokio::task::spawn_blocking`.
+  - Background Logger giám sát hệ thống định kỳ.
+- **`command.rs` (Application / Tauri Command Layer):**
+  - Giả lập tầng API/Command nhận yêu cầu từ UI.
+  - Validate dữ liệu với `ensure!`, ném lỗi với `bail!`, đính kèm ngữ cảnh bằng `.context()`.
+  - Điều phối Graceful Shutdown và lưu snapshot đĩa.
+
+#### 2. Phá vỡ Tư duy Java: Module-level Encapsulation & Tránh Anemic Proxying
+
+- **Module-level Encapsulation:** Trong Rust, quyền riêng tư được kiểm soát ở cấp độ Module (`mod`), không phải cấp độ Struct/Class như Java. Các hàm trong cùng module có toàn quyền truy cập trường private của nhau mà không cần viết hàng loạt getter/setter vô nghĩa.
+- **Transaction Boundary:** `SharedEngine` sở hữu `EngineState`. Khi mở khóa `write().await`, nó có toàn quyền cập nhật các trường của `guard` mà không vi phạm nguyên tắc thiết kế nào. Tránh bẻ vụn thành các micro-CRUD methods gây Lock Thrashing và Race Condition (TOCTOU).
+
+#### 3. Quy trình Graceful Shutdown & Đồng bộ Bền vững (Persistence)
+
+- **Ngừng nhận việc mới:** Bật cờ `is_shutting_down = true` ngay từ đầu để các lệnh `cmd_submit_task` từ chối nhận thêm task.
+- **Drain Queue (Chờ cạn việc):** Dùng vòng lặp kiểm tra `is_busy` kết hợp timeout (ví dụ 3 giây) để các worker đang xử lý dở dang có thời gian hoàn tất an toàn.
+- **Lưu Snapshot:** Serialize toàn bộ trạng thái hệ thống ra JSON đẹp mắt (`serde_json::to_string_pretty`) và ghi xuống file đĩa trước khi tiến trình tắt.
+
+#### 4. Các kinh nghiệm thực chiến đúc kết từ Capstone Project
+
+- **Dùng `&str` thay vì `&String` cho các getter chuỗi:** Tránh phụ thuộc vào kiểu heap, cho phép tính linh hoạt tối đa (Deref Coercion).
+- **Phân tách rạch ròi giữa Sync Data và Async Service:**
+  `EngineState` chứa logic đồng bộ thuần túy $\to$ dễ viết unit test độc lập; `SharedEngine` lo việc đồng bộ đa luồng bất đồng bộ.
+

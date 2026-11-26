@@ -91,9 +91,9 @@ Tham khảo tài liệu nâng cao:
 - [x] Buổi 9.2: Tokio Runtime & macro `#[tokio::main]`, sinh async task với `tokio::spawn` (green threads) so sánh với OS thread ([`src/lesson_9_tasks.rs`](./src/lesson_9_tasks.rs))
 - [x] Buổi 9.3: Quản lý khóa và tác vụ nặng trong Async: `tokio::sync::Mutex` vs `std::sync::Mutex` (cạm bẫy deadlock khi giữ lock qua `.await`), giải phóng blocking I/O với `tokio::task::spawn_blocking` ([`src/lesson_9_locks_and_blocking.rs`](./src/lesson_9_locks_and_blocking.rs))
 
-## Chặng 10: Capstone Project Nâng cao — Hệ thống Quản trị Trạng thái Đa luồng (Tauri / Backend Architecture)
+## Chặng 10: Capstone Project Nâng cao — Hệ thống Quản trị Trạng thái Đa luồng (Tauri / Backend Architecture) _(Hoàn thành - TỐT NGHIỆP TOÀN KHÓA NÂNG CAO!)_
 
-- [ ] Buổi 10.1: Xây dựng State Manager & Background Task Runner: Ứng dụng tích hợp `Arc<RwLock<AppState>>`, chạy background worker bất đồng bộ với Tokio, quản lý lỗi toàn diện bằng `thiserror` & `anyhow` (mô hình chuẩn cho Backend API / Tauri App State)
+- [x] Buổi 10.1: Xây dựng State Manager & Background Task Runner: Ứng dụng tích hợp `Arc<RwLock<AppState>>`, chạy background worker bất đồng bộ với Tokio, quản lý lỗi toàn diện bằng `thiserror` & `anyhow` (mô hình chuẩn cho Backend API / Tauri App State) ([`src/capstone.rs`](./src/capstone.rs))
 
 ---
 
